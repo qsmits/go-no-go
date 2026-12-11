@@ -1,0 +1,2 @@
+{"entry": "requirements", "design": "stud_plate.sc", "params": {},
+ "expect": {"reply": {"result": {"targets": {"Plate": {"process": "machined"}}}}}}

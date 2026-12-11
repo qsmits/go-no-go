@@ -1,0 +1,14 @@
+{"commands":[
+ {"command":"solid.box","params":{"length":60,"width":40,"height":12,"corner":[0,0,0],"name":"Plate","operation":"new","body_name":"Plate"}},
+ {"command":"solid.cylinder","params":{"diameter":8.5,"height":12,"base":[30,20,0],"axis":"Z","name":"Tap hole","operation":"cut","targets":["Plate"]}},
+ {"command":"solid.thread","params":{"face":[34.25,20,6],"designation":"M10","modeled":false,"name":"Plate thread"}},
+ {"command":"solid.cylinder","params":{"diameter":10,"height":30,"base":[30,20,-5],"axis":"Z","name":"Stud","operation":"new","body_name":"Stud"}},
+ {"command":"solid.thread","params":{"face":[35,20,15],"designation":"M10","modeled":false,"name":"Stud thread"}},
+ {"command":"solid.box","params":{"length":10,"width":10,"height":10,"corner":[55,35,5],"name":"Block","operation":"new","body_name":"Block"}},
+ {"command":"inspect.interference","params":{}},
+ {"command":"inspect.clearance","params":{"bodies":["Block"],"against":["Plate"],"nearest":1}},
+ {"command":"inspect.clearance","params":{"bodies":["Stud"],"against":["Block"],"nearest":1}},
+ {"command":"model.threads","params":{}},
+ {"command":"inspect.classify_points","params":{"body":"Plate","points":[[30,20,13],[30,20,-1],[10,10,6]]}},
+ {"command":"document.inspect","params":{"timeline":"summary","bodies":"names"}}
+]}

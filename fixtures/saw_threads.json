@@ -1,0 +1,16 @@
+{
+  "about": "The same saw with thread features added on the studs (M8 axles, M6 spring post, M30x1 drum hub) and no fit declarations: the checker should recognise the five threaded fits itself.",
+  "design": "saw.sc",
+  "geometry": [
+    {"command": "solid.thread", "params": {"face": [-76, 6, 210], "designation": "M8", "modeled": false, "name": "AxleP1 thread"}},
+    {"command": "solid.thread", "params": {"face": [84, 6, 210], "designation": "M8", "modeled": false, "name": "AxleP2 thread"}},
+    {"command": "solid.thread", "params": {"face": [84, -25, 120], "designation": "M8", "modeled": false, "name": "TensionAxle thread"}},
+    {"command": "solid.thread", "params": {"face": [153, 6, 104], "designation": "M6", "modeled": false, "name": "SpringPost thread"}},
+    {"command": "solid.thread", "params": {"face": [0, -142, 85], "designation": "M30x1", "modeled": false, "name": "Drum hub thread"}}
+  ],
+  "requirements": {
+    "design": {"lines": ["clearance Table Wire2 min=50"]},
+    "Drum": {"lines": ["thread M30x1 male depth>=36"]}
+  },
+  "expect": {"fits": 5, "problem_kinds": []}
+}

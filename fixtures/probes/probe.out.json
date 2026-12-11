@@ -1,0 +1,268 @@
+[
+  {
+    "bodies": [
+      "Plate"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "Plate"
+    ],
+    "feature": 1,
+    "ms": 17.822792,
+    "name": "Plate",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "Plate"
+    ],
+    "changed_bodies": [
+      "Plate"
+    ],
+    "created_bodies": [],
+    "feature": 2,
+    "ms": 18.503124999999997,
+    "name": "Blind hole",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "Plate"
+    ],
+    "changed_bodies": [
+      "Plate"
+    ],
+    "created_bodies": [],
+    "feature": 3,
+    "ms": 26.334333,
+    "name": "Through hole",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "Plate",
+      "Stud"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "Stud"
+    ],
+    "feature": 4,
+    "ms": 8.207208000000001,
+    "name": "Stud",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "feature": 5,
+    "name": "Stud thread",
+    "thread": {
+      "axis": [
+        0.0,
+        -0.0,
+        1.0
+      ],
+      "axis_point": [
+        80.0,
+        20.0,
+        0.0
+      ],
+      "body": "Stud",
+      "designation": "M10",
+      "end": 30.000000000000004,
+      "feature": 5,
+      "form": "metric",
+      "hand": "right",
+      "internal": false,
+      "major_diameter": 10.0,
+      "pitch": 1.5,
+      "radius": 5.0,
+      "start": 0.0,
+      "starts": 1
+    }
+  },
+  {
+    "threads": [
+      {
+        "axis": [
+          0.0,
+          -0.0,
+          1.0
+        ],
+        "axis_point": [
+          80.0,
+          20.0,
+          0.0
+        ],
+        "body": "Stud",
+        "designation": "M10",
+        "end": 30.000000000000004,
+        "feature": 5,
+        "form": "metric",
+        "hand": "right",
+        "internal": false,
+        "major_diameter": 10.0,
+        "pitch": 1.5,
+        "radius": 5.0,
+        "start": 0.0,
+        "starts": 1
+      }
+    ]
+  },
+  {
+    "lone": [
+      {
+        "at": [
+          10.0,
+          10.0,
+          12.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "body": "Plate",
+        "d_mm": 3.0,
+        "depth_mm": 8.0,
+        "slot": null
+      },
+      {
+        "at": [
+          30.0,
+          20.0,
+          12.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "body": "Plate",
+        "d_mm": 6.6,
+        "depth_mm": 12.0,
+        "slot": null
+      }
+    ],
+    "stacks": []
+  },
+  {
+    "bodies": [
+      {
+        "area_mm2": 7455.788473855281,
+        "bbox": {
+          "max": [
+            60.0,
+            40.0,
+            12.000000000000002
+          ],
+          "min": [
+            0.0,
+            0.0,
+            -1.7763568394002503e-15
+          ]
+        },
+        "center_of_mass": [
+          30.03991730588057,
+          20.019958652940286,
+          5.996008269411942
+        ],
+        "closed": true,
+        "density_g_cm3": 1.29,
+        "edges": 18,
+        "face_types": {
+          "cylinder": 2,
+          "plane": 7
+        },
+        "faces": 9,
+        "kernel": {
+          "edges": 18,
+          "faces": 9,
+          "shells": 1,
+          "vertices": 12
+        },
+        "mass_g": 36.54945132550091,
+        "material": "Default",
+        "measured_by": "smlib",
+        "name": "Plate",
+        "notes": [],
+        "vertices": 12,
+        "volume_mm3": 28332.90800426427
+      },
+      {
+        "area_mm2": 1099.5574287564284,
+        "bbox": {
+          "max": [
+            85.00000000000001,
+            25.0,
+            30.000000000000004
+          ],
+          "min": [
+            75.0,
+            14.999999999999996,
+            0.0
+          ]
+        },
+        "center_of_mass": [
+          80.0,
+          20.0,
+          14.999999999999998
+        ],
+        "closed": true,
+        "density_g_cm3": 1.29,
+        "edges": 3,
+        "face_types": {
+          "cylinder": 1,
+          "plane": 2
+        },
+        "faces": 3,
+        "kernel": {
+          "edges": 3,
+          "faces": 3,
+          "shells": 1,
+          "vertices": 2
+        },
+        "mass_g": 3.039490892348128,
+        "material": "Default",
+        "measured_by": "smlib",
+        "name": "Stud",
+        "notes": [],
+        "vertices": 2,
+        "volume_mm3": 2356.194490192347
+      }
+    ],
+    "body_count": 2,
+    "total": {
+      "area_mm2": 8555.345902611709,
+      "edges": 21,
+      "faces": 12,
+      "mass_g": 39.58894221784904,
+      "open_bodies_skipped": 0,
+      "vertices": 14,
+      "volume_mm3": 30689.102494456616
+    }
+  },
+  {
+    "boolean_ms": 0.0,
+    "budget_exceeded": false,
+    "budget_s": 240.0,
+    "checked": 2,
+    "count": 0,
+    "interferences": [],
+    "ms": 0.609,
+    "pairs_candidate": 0,
+    "pairs_cleared": 0,
+    "pairs_excluded": 0,
+    "pairs_intersected": 0,
+    "pairs_not_checked": 0,
+    "skipped_pairs": 0,
+    "slowest": [],
+    "tessellate_ms": 0.0,
+    "threads": 0,
+    "truncated": false,
+    "unchecked": []
+  }
+]

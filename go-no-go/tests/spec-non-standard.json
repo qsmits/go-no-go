@@ -1,0 +1,2 @@
+{"entry": "spec", "params": {"thread": "M30x0.75"},
+ "expect": {"reply": {"result": {"spec": "M30x0.75", "standing": "non_standard", "tap_drill_mm": 29.25}}}}

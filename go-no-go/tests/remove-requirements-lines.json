@@ -1,0 +1,2 @@
+{"entry": "remove-requirements", "design": "stud_plate.sc", "params": {"body": "Plate", "lines": "holes 2; bbox 60 40 12"},
+ "expect": {"reply": {"result": {"target": "Plate", "removed_lines": 2}}}}

@@ -1,0 +1,2 @@
+{"entry": "remove-requirements", "design": "stud_plate.sc", "params": {"body": "Stud"},
+ "expect": {"reply": {"result": {"target": "Stud", "removed": true}}}}

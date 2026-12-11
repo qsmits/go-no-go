@@ -1,0 +1,25 @@
+{
+  "about": "A plate with an M10 tapped hole and a Ø3 blind hole, an M10 stud screwed into it, and a block pushed into the plate's corner (a real collision).",
+  "geometry": [
+    {"command": "solid.box", "params": {"length": 60, "width": 40, "height": 12, "corner": [0, 0, 0], "name": "Plate", "operation": "new", "body_name": "Plate"}},
+    {"command": "solid.cylinder", "params": {"diameter": 8.5, "height": 12, "base": [30, 20, 0], "axis": "Z", "name": "Tap hole", "operation": "cut", "targets": ["Plate"]}},
+    {"command": "solid.thread", "params": {"face": [34.25, 20, 6], "designation": "M10", "modeled": false, "name": "Plate thread"}},
+    {"command": "solid.cylinder", "params": {"diameter": 3, "height": 8, "base": [10, 10, 4], "axis": "Z", "name": "Blind hole", "operation": "cut", "targets": ["Plate"]}},
+    {"command": "solid.cylinder", "params": {"diameter": 10, "height": 30, "base": [30, 20, -5], "axis": "Z", "name": "Stud", "operation": "new", "body_name": "Stud"}},
+    {"command": "solid.thread", "params": {"face": [35, 20, 15], "designation": "M10", "modeled": false, "name": "Stud thread"}},
+    {"command": "solid.box", "params": {"length": 10, "width": 10, "height": 10, "corner": [55, 35, 5], "name": "Block", "operation": "new", "body_name": "Block"}}
+  ],
+  "requirements": {
+    "Plate": {"process": "machined", "lines": ["single_solid", "bbox 60 40 12", "hole d=3 blind depth=8", "hole d=8.5 through axis=Z at=(30,20)", "thread M10 female depth>=12", "holes 2"]},
+    "Stud": {"lines": ["thread M10x1.5 male depth>=25", "bbox 10 10 30"]},
+    "design": {"lines": ["solids 3", "no_overlap Block Plate", "clearance Stud Block min=5", "min_wall 1.2"]}
+  },
+  "expect": {
+    "status": "checks_failed",
+    "requirements": {"passed": 11, "failed": 1, "unsupported": 0, "unparsed": 0},
+    "failed_src": ["no_overlap Block Plate"],
+    "problem_kinds": ["collision"],
+    "fits": 1,
+    "no_undo_step": true
+  }
+}

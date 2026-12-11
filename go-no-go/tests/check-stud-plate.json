@@ -1,0 +1,3 @@
+{"entry": "check", "design": "stud_plate.sc", "params": {},
+ "expect": {"reply": {"result": {"status": "checks_failed", "requirements": {"passed": 11, "failed": 1, "unsupported": 0, "unparsed": 0}}},
+            "model": {"body_count": 3}}}

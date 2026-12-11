@@ -1,0 +1,2 @@
+{"entry": "set-requirements", "params": {"body": "design", "lines": "solids 1; thread M30x1 external length=80"},
+ "expect": {"error": "invalid_input", "message": "write `depth>=N`"}}

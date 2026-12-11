@@ -1,0 +1,16 @@
+{
+  "about": "A slide on a slider joint along a bed with an end stop at 60 mm of travel: `moves` must pass to 50 and fail to 70, naming where it stops.",
+  "geometry": [
+    {"command": "solid.box", "params": {"length": 100, "width": 20, "height": 5, "corner": [0, 0, 0], "name": "Bed", "operation": "new", "body_name": "Bed"}},
+    {"command": "solid.box", "params": {"length": 5, "width": 20, "height": 20, "corner": [80, 0, 5], "name": "Stop", "operation": "join", "targets": ["Bed"]}},
+    {"command": "solid.box", "params": {"length": 10, "width": 20, "height": 10, "corner": [10, 0, 5], "name": "Slide", "operation": "new", "body_name": "Slide"}},
+    {"command": "component.from_bodies", "params": {"bodies": ["Bed", "Slide"]}},
+    {"command": "joint.create", "params": {"type": "slider", "name": "Rail", "flip": true,
+      "a": {"occurrence": "Bed:1", "point": [15, 10, 5], "z": [1, 0, 0], "x": [0, 0, 1]},
+      "b": {"occurrence": "Slide:1", "point": [15, 10, 5], "z": [1, 0, 0], "x": [0, 0, 1]}}}
+  ],
+  "requirements": {
+    "design": {"lines": ["moves Rail from=0 to=50", "moves Rail from=0 to=70", "seated Slide Bed"]}
+  },
+  "expect": {"status": "checks_failed", "requirements": {"passed": 2, "failed": 1}, "failed_src": ["moves Rail from=0 to=70"], "no_undo_step": true}
+}

@@ -1,0 +1,25 @@
+{
+  "about": "The diamond wire saw from the tool comparison (32 bodies), as built, with its requirements R1-R9 in this language. Its five threaded joints are blank studs in tap-drill holes with no thread features, so they are declared as fits.",
+  "design": "saw.sc",
+  "requirements": {
+    "design": {"lines": [
+      "fit AxleP1 BackPlate thread reason=M8_axle_end_in_tapped_hole",
+      "fit AxleP2 BackPlate thread reason=M8_axle_end_in_tapped_hole",
+      "fit TensionAxle TensionArm thread reason=M8_axle_in_tapped_arm",
+      "fit SpringPost BackPlate thread reason=M6_post_in_tapped_hole",
+      "fit Drum NutBracket thread reason=M30x1_traverse_hub_in_nut",
+      "clearance Table Wire2 min=50   # R3: 50 mm under the span with the table down",
+      "clearance Drum FrontBracket min=0.5",
+      "solids 32"
+    ]},
+    "Wire2": {"lines": ["bbox 160 0.3 0.4   # R2: a horizontal span of 160 mm"]},
+    "PulleyP1": {"process": "machined", "lines": ["hole d=22 axis=Y   # R6: 608 seat", "bbox 46 10.1 46"]},
+    "PulleyP2": {"process": "machined", "lines": ["hole d=22 axis=Y"]},
+    "PulleyPT": {"process": "machined", "lines": ["hole d=22 axis=Y"]},
+    "NutBracket": {"process": "machined", "lines": ["hole d=29 through axis=Y   # M30x1 tap drill", "hole d=5 count=2"]},
+    "Base": {"process": "machined", "lines": ["bbox 320 390 12", "hole d=9 through axis=Z count=4"]},
+    "MotorMount": {"process": "machined", "lines": ["hole d=38.5 through axis=Y", "hole d=4.2 axis=Y count=4", "hole d=4.2 axis=Y at=(23.57,93.57)"]},
+    "Drum": {"process": "machined", "lines": ["single_solid", "hole d=2.5 count=2   # wire anchors"]}
+  },
+  "expect": {"fits": 5, "problem_kinds": []}
+}

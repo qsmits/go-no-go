@@ -1,0 +1,291 @@
+{
+  "id": "go-no-go",
+  "name": "Go/No-Go",
+  "version": "0.4.0",
+  "description": "Requirements kept in the design, checked against what SolidCraft measures. State intent before modelling (requirements may name bodies not built yet); a check takes seconds: run it after each modelling stage.",
+  "capabilities": [
+    "commands@0.2",
+    "storage@0.1",
+    "ui@0.1"
+  ],
+  "runtime": {
+    "module": "go-no-go.wasm",
+    "data_format": 1,
+    "commands": [
+      "component.list",
+      "document.inspect",
+      "inspect.classify_points",
+      "inspect.clearance",
+      "inspect.hole_stacks",
+      "inspect.interference",
+      "inspect.measure",
+      "joint.sweep",
+      "model.body_features",
+      "model.mesh",
+      "model.threads",
+      "storage.get",
+      "storage.set",
+      "timeline.inspect",
+      "view.pick"
+    ],
+    "entries": [
+      {
+        "name": "check",
+        "effect": "edit",
+        "job": true,
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "body": {
+              "type": "string",
+              "title": "Only this body",
+              "description": "A body name, or `design`; empty checks everything.",
+              "default": ""
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Inspect"
+          }
+        ],
+        "model_group": false
+      },
+      {
+        "name": "set-requirements",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "required": [
+            "body",
+            "lines"
+          ],
+          "properties": {
+            "body": {
+              "type": "string",
+              "title": "Body",
+              "description": "The body the requirements are for, or `design` for the whole design (pairs, solids, fits, joint moves, room). Inside `lines`, a line `[Name]` switches to another body, so one call can set several bodies as one undo step.",
+              "default": "design"
+            },
+            "lines": {
+              "type": "string",
+              "title": "Requirements",
+              "description": "One text (not a list): one requirement per line, or separated with `;`; `[Body]` starts another body's lines. On a body: single_solid; bbox X Y Z [tol=]; volume V; holes N; hole d= [through|blind] [axis=X|Y|Z] [depth=] [count=] [at=(x,y)]; slot w= l= [through|blind] [axis=] [count=]; thread M10 [female|male] [depth>=N]; min_wall T (thinnest wall, measured); runs axis=Z at=(x,y) from=z0 to=z1 (the body covers that straight line, e.g. a wire). On design: solids N; no_overlap A B; contact A B (they overlap); seated A B [gap=0.05] (they touch); clearance A B min=5; room A B along=+X min=60 (A can move that far along +X before touching B); fit A B [thread|press|any] [reason=any text] (an intended overlap); moves JOINT from= to=."
+            },
+            "process": {
+              "type": "string",
+              "title": "Process",
+              "default": "none",
+              "oneOf": [
+                {
+                  "const": "none",
+                  "title": "Not stated"
+                },
+                {
+                  "const": "machined",
+                  "title": "Machined"
+                },
+                {
+                  "const": "printed",
+                  "title": "3D printed"
+                },
+                {
+                  "const": "purchased",
+                  "title": "Bought in (standard part)"
+                }
+              ]
+            },
+            "append": {
+              "type": "boolean",
+              "title": "Add to the existing requirements",
+              "default": false
+            }
+          }
+        },
+        "model_group": false
+      },
+      {
+        "name": "remove-requirements",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "body"
+          ],
+          "properties": {
+            "body": {
+              "type": "string",
+              "title": "Body",
+              "description": "The body whose requirements to remove, `design`, or `*` for every body."
+            },
+            "lines": {
+              "type": "string",
+              "title": "Only these lines",
+              "description": "Optional: remove only these requirement lines (one per line or separated with `;`); empty removes all of the body's requirements.",
+              "default": ""
+            }
+          }
+        },
+        "model_group": false
+      },
+      {
+        "name": "requirements",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        },
+        "model_group": false
+      },
+      {
+        "name": "spec",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "thread"
+          ],
+          "properties": {
+            "thread": {
+              "type": "string",
+              "title": "Thread",
+              "description": "A metric thread such as M8, M8x1 or M30x0.75.",
+              "default": "M8"
+            }
+          }
+        },
+        "model_group": false
+      }
+    ],
+    "ui": {
+      "ui_version": 1,
+      "panels": [
+        {
+          "id": "checks",
+          "title": "Checks",
+          "zones": [
+            "right",
+            "bottom"
+          ],
+          "layout": {
+            "root": 0,
+            "nodes": [
+              {
+                "widget": {
+                  "group": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Check",
+                      "icon": null,
+                      "entry": "check"
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "form": {
+                    "bind": "/summary",
+                    "fields": [
+                      {
+                        "key": "status",
+                        "label": "Status",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": null
+                      },
+                      {
+                        "key": "requirements",
+                        "label": "Requirements",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": null
+                      },
+                      {
+                        "key": "problems",
+                        "label": "Problems",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": null
+                      },
+                      {
+                        "key": "advisories",
+                        "label": "Advisories",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": null
+                      },
+                      {
+                        "key": "fits",
+                        "label": "Intended fits",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": null
+                      },
+                      {
+                        "key": "coverage",
+                        "label": "Coverage",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": null
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "table": {
+                    "bind": "/rows",
+                    "row_id": "id",
+                    "columns": [
+                      {
+                        "key": "target",
+                        "label": "Target",
+                        "unit": null
+                      },
+                      {
+                        "key": "check",
+                        "label": "Check",
+                        "unit": null
+                      },
+                      {
+                        "key": "status",
+                        "label": "Status",
+                        "unit": null
+                      },
+                      {
+                        "key": "detail",
+                        "label": "Detail",
+                        "unit": null
+                      }
+                    ],
+                    "select": "none",
+                    "on_select": null,
+                    "on_edit": null
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "workspaces": []
+    },
+    "limits": {
+      "fuel": 20000000000,
+      "memory_mib": 64,
+      "deadline_ms": 30000
+    }
+  }
+}

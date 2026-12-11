@@ -1,0 +1,2 @@
+{"entry": "set-requirements", "params": {"body": "design", "lines": "solids 3\n[Plate]\nbbox 60 40 12; holes 2\n[Stud]\nthread M10 male"},
+ "expect": {"reply": {"result": {"targets": {"design": {"lines": ["solids 3"]}, "Plate": {"lines": ["bbox 60 40 12", "holes 2"]}, "Stud": {"lines": ["thread M10 male"]}}}}}}

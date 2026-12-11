@@ -1,0 +1,29 @@
+{
+  "about": "Thread faults the checker should catch: an M30x0.75 (not ISO 261), an M30x1 (ISO 261, not stock: noted), an M12 tapped hole bored at 11 mm (wrong tap drill), an oversize blank (Ø11 in an M10 tap hole: more overlap than a thread fit allows), a stud whose thread is shorter than the declared engagement, and an M8 thread in an 8.5 mm bore (no thread to cut: a problem).",
+  "geometry": [
+    {"command": "solid.box", "params": {"length": 120, "width": 40, "height": 20, "corner": [0, 0, 0], "name": "Block", "operation": "new", "body_name": "Block"}},
+    {"command": "solid.cylinder", "params": {"diameter": 29.25, "height": 20, "base": [20, 20, 0], "axis": "Z", "name": "Big hole", "operation": "cut", "targets": ["Block"]}},
+    {"command": "solid.thread", "params": {"face": [34.625, 20, 10], "designation": "M30x0.75", "modeled": false, "name": "Fine thread"}},
+    {"command": "solid.cylinder", "params": {"diameter": 29, "height": 20, "base": [60, 20, 0], "axis": "Z", "name": "Big hole 2", "operation": "cut", "targets": ["Block"]}},
+    {"command": "solid.thread", "params": {"face": [74.5, 20, 10], "designation": "M30x1", "modeled": false, "name": "Fine thread 2"}},
+    {"command": "solid.cylinder", "params": {"diameter": 11, "height": 20, "base": [100, 10, 0], "axis": "Z", "name": "M12 hole", "operation": "cut", "targets": ["Block"]}},
+    {"command": "solid.thread", "params": {"face": [105.5, 10, 10], "designation": "M12", "modeled": false, "name": "M12 thread"}},
+    {"command": "solid.cylinder", "params": {"diameter": 8.5, "height": 20, "base": [100, 30, 0], "axis": "Z", "name": "M10 hole", "operation": "cut", "targets": ["Block"]}},
+    {"command": "solid.cylinder", "params": {"diameter": 11, "height": 30, "base": [100, 30, -5], "axis": "Z", "name": "Fat stud", "operation": "new", "body_name": "Fat stud"}},
+    {"command": "solid.thread", "params": {"face": [105.5, 30, 15], "designation": "M10", "modeled": false, "name": "Fat stud thread"}},
+    {"command": "solid.cylinder", "params": {"diameter": 8.5, "height": 20, "base": [45, 35, 0], "axis": "Z", "name": "M8 clearance hole", "operation": "cut", "targets": ["Block"]}},
+    {"command": "solid.thread", "params": {"face": [49.25, 35, 10], "designation": "M8", "modeled": false, "name": "M8 thread in clearance hole"}}
+  ],
+  "requirements": {
+    "Fat stud": {"lines": ["thread M10 male depth>=40"]},
+    "Block": {"lines": ["thread M30x0.75 female", "thread M30 female count=2", "hole d=11 through"]}
+  },
+  "expect": {
+    "status": "checks_failed",
+    "requirements": {"passed": 3, "failed": 1},
+    "failed_src": ["thread M10 male depth>=40"],
+    "problem_kinds": ["collision", "thread_bore"],
+    "advisory_kinds": ["thread_spec", "tap_drill", "thread_blank"],
+    "fits": 0
+  }
+}

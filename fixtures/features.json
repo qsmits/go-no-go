@@ -1,0 +1,354 @@
+{
+ "about": "The kinds added in 0.2, each with a known answer: a through slot, a 1 mm tube wall (min_wall), a straight wire (runs), travel room between two blocks (room), a requirement for a body not built yet (pending), the contact hint, and a fit that is not needed. Since 0.3: a slider resting on a rail with a hole ahead (room must not read the hole's edge), a body named with a space (quoted), and a cut (modelled) M10 thread pair.",
+ "geometry": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 80,
+    "width": 40,
+    "height": 10,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "SlotPlate",
+    "operation": "new",
+    "body_name": "SlotPlate"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 10,
+    "name": "SlotSketch"
+   }
+  },
+  {
+   "command": "sketch.slot.center_to_center",
+   "params": {
+    "p0": [
+     20,
+     20
+    ],
+    "p1": [
+     40,
+     20
+    ],
+    "width": 6
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "SlotSketch",
+    "through_all": true,
+    "direction": "reverse",
+    "operation": "cut",
+    "targets": [
+     "SlotPlate"
+    ],
+    "name": "Slot cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 20,
+    "height": 40,
+    "base": [
+     120,
+     20,
+     0
+    ],
+    "axis": "Z",
+    "name": "Tube",
+    "operation": "new",
+    "body_name": "Tube"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 18,
+    "height": 40,
+    "base": [
+     120,
+     20,
+     0
+    ],
+    "axis": "Z",
+    "name": "Bore",
+    "operation": "cut",
+    "targets": [
+     "Tube"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 0.5,
+    "height": 100,
+    "base": [
+     200,
+     0,
+     0
+    ],
+    "axis": "Z",
+    "name": "Wire",
+    "operation": "new",
+    "body_name": "Wire"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 20,
+    "width": 20,
+    "height": 20,
+    "corner": [
+     250,
+     0,
+     0
+    ],
+    "name": "Carriage",
+    "operation": "new",
+    "body_name": "Carriage"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 10,
+    "width": 20,
+    "height": 20,
+    "corner": [
+     300,
+     0,
+     0
+    ],
+    "name": "Stop",
+    "operation": "new",
+    "body_name": "Stop"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 100,
+    "width": 20,
+    "height": 10,
+    "corner": [
+     400,
+     0,
+     0
+    ],
+    "name": "Rail",
+    "operation": "new",
+    "body_name": "Rail"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6,
+    "height": 10,
+    "base": [
+     450,
+     10,
+     0
+    ],
+    "axis": "Z",
+    "name": "Rail hole",
+    "operation": "cut",
+    "targets": [
+     "Rail"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 20,
+    "width": 20,
+    "height": 10,
+    "corner": [
+     400,
+     0,
+     10
+    ],
+    "name": "Slider",
+    "operation": "new",
+    "body_name": "Slider"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 10,
+    "width": 20,
+    "height": 20,
+    "corner": [
+     490,
+     0,
+     10
+    ],
+    "name": "Rail Stop",
+    "operation": "new",
+    "body_name": "Rail Stop"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 40,
+    "height": 20,
+    "corner": [
+     600,
+     0,
+     0
+    ],
+    "name": "NutBlock",
+    "operation": "new",
+    "body_name": "NutBlock"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 8.5,
+    "height": 20,
+    "base": [
+     620,
+     20,
+     0
+    ],
+    "axis": "Z",
+    "name": "Nut tap hole",
+    "operation": "cut",
+    "targets": [
+     "NutBlock"
+    ]
+   }
+  },
+  {
+   "command": "solid.thread",
+   "params": {
+    "face": [
+     624.25,
+     20,
+     10
+    ],
+    "designation": "M10",
+    "modeled": true,
+    "name": "Nut cut thread"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 10,
+    "height": 30,
+    "base": [
+     620,
+     20,
+     -5
+    ],
+    "axis": "Z",
+    "name": "Bolt",
+    "operation": "new",
+    "body_name": "Bolt"
+   }
+  },
+  {
+   "command": "solid.thread",
+   "params": {
+    "face": [
+     625,
+     20,
+     10
+    ],
+    "designation": "M10",
+    "modeled": true,
+    "name": "Bolt cut thread"
+   }
+  }
+ ],
+ "requirements": {
+  "SlotPlate": {
+   "lines": [
+    "slot w=6 l=26 through axis=Z",
+    "holes 0"
+   ]
+  },
+  "Tube": {
+   "lines": [
+    "min_wall 0.9",
+    "min_wall 1.2"
+   ]
+  },
+  "Wire": {
+   "lines": [
+    "runs axis=Z at=(200,0) from=5 to=95",
+    "runs axis=Z at=(201,0) from=5 to=95"
+   ]
+  },
+  "Bracket": {
+   "lines": [
+    "bbox 10 10 10"
+   ]
+  },
+  "design": {
+   "lines": [
+    "room Carriage Stop along=+X min=25",
+    "room Carriage Stop along=+X min=40",
+    "room Carriage Stop along=-X min=5",
+    "contact Carriage Stop",
+    "fit Carriage Stop any reason=a reason with spaces",
+    "seated Carriage Bracket",
+    "room Slider \"Rail Stop\" along=+X min=69",
+    "room Slider \"Rail Stop\" along=+X min=71",
+    "room Slider Rail along=+X min=10",
+    "seated Slider Rail"
+   ]
+  },
+  "NutBlock": {
+   "lines": [
+    "thread M10",
+    "thread M10 female"
+   ]
+  },
+  "Bolt": {
+   "lines": [
+    "thread M10x1.5"
+   ]
+  }
+ },
+ "expect": {
+  "status": "checks_failed",
+  "requirements": {
+   "passed": 12,
+   "failed": 5,
+   "skipped": 3,
+   "unsupported": 0,
+   "unparsed": 0
+  },
+  "failed_src": [
+   "min_wall 1.2",
+   "runs axis=Z at=(201,0) from=5 to=95",
+   "room Carriage Stop along=+X min=40",
+   "contact Carriage Stop",
+   "room Slider \"Rail Stop\" along=+X min=71"
+  ],
+  "problem_kinds": [],
+  "fits": 1,
+  "no_undo_step": true
+ }
+}

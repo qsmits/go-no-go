@@ -1,0 +1,2 @@
+{"entry": "set-requirements", "params": {"body": "design", "lines": "solids 1; bbox 10 10 10"},
+ "expect": {"reply": {"result": {"target": "design", "requirements": {"lines": ["solids 1", "bbox 10 10 10"]}}}}}

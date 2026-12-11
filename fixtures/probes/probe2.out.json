@@ -1,0 +1,402 @@
+[
+  {
+    "bodies": [
+      "Plate"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "Plate"
+    ],
+    "feature": 1,
+    "ms": 6.042792,
+    "name": "Plate",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "Plate"
+    ],
+    "changed_bodies": [
+      "Plate"
+    ],
+    "created_bodies": [],
+    "feature": 2,
+    "ms": 14.105875000000001,
+    "name": "Tap hole",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "feature": 3,
+    "name": "Plate thread",
+    "thread": {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "axis_point": [
+        30.0,
+        19.999999999999996,
+        0.0
+      ],
+      "body": "Plate",
+      "designation": "M10",
+      "end": 12.0,
+      "feature": 3,
+      "form": "metric",
+      "hand": "right",
+      "internal": true,
+      "major_diameter": 10.0,
+      "pitch": 1.5,
+      "radius": 4.250000000000002,
+      "start": 0.0,
+      "starts": 1
+    }
+  },
+  {
+    "bodies": [
+      "Plate",
+      "Stud"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "Stud"
+    ],
+    "feature": 4,
+    "ms": 6.47325,
+    "name": "Stud",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "feature": 5,
+    "name": "Stud thread",
+    "thread": {
+      "axis": [
+        0.0,
+        -0.0,
+        1.0
+      ],
+      "axis_point": [
+        30.0,
+        20.0,
+        -5.0
+      ],
+      "body": "Stud",
+      "designation": "M10",
+      "end": 30.000000000000004,
+      "feature": 5,
+      "form": "metric",
+      "hand": "right",
+      "internal": false,
+      "major_diameter": 10.0,
+      "pitch": 1.5,
+      "radius": 5.0,
+      "start": -8.881784197001252e-16,
+      "starts": 1
+    }
+  },
+  {
+    "bodies": [
+      "Plate",
+      "Stud",
+      "Block"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "Block"
+    ],
+    "feature": 6,
+    "ms": 3.2490829999999997,
+    "name": "Block",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "boolean_ms": 22.076,
+    "budget_exceeded": false,
+    "budget_s": 240.0,
+    "checked": 3,
+    "count": 2,
+    "interferences": [
+      {
+        "a": "Plate",
+        "a_part": {
+          "component": "",
+          "path": [],
+          "path_ids": []
+        },
+        "area_mm2": 741.0231671654926,
+        "b": "Stud",
+        "b_part": {
+          "component": "",
+          "path": [],
+          "path_ids": []
+        },
+        "bbox": {
+          "max": [
+            35.00000000000001,
+            25.0,
+            12.000000000000002
+          ],
+          "min": [
+            24.999999999999996,
+            15.0,
+            0.0
+          ]
+        },
+        "center": [
+          30.000000000000007,
+          20.0,
+          6.0
+        ],
+        "volume_mm3": 261.5375884113508
+      },
+      {
+        "a": "Plate",
+        "a_part": {
+          "component": "",
+          "path": [],
+          "path_ids": []
+        },
+        "area_mm2": 190.0,
+        "b": "Block",
+        "b_part": {
+          "component": "",
+          "path": [],
+          "path_ids": []
+        },
+        "bbox": {
+          "max": [
+            60.0,
+            40.0,
+            12.0
+          ],
+          "min": [
+            55.0,
+            35.0,
+            5.0
+          ]
+        },
+        "center": [
+          57.5,
+          37.5,
+          8.5
+        ],
+        "volume_mm3": 175.0
+      }
+    ],
+    "ms": 66.554,
+    "pairs_candidate": 2,
+    "pairs_cleared": 0,
+    "pairs_excluded": 0,
+    "pairs_intersected": 2,
+    "pairs_not_checked": 0,
+    "skipped_pairs": 0,
+    "slowest": [
+      {
+        "a": "Plate",
+        "b": "Stud",
+        "boolean_ms": 13.781,
+        "ms": 42.397,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Plate",
+        "b": "Block",
+        "boolean_ms": 8.295,
+        "ms": 16.636,
+        "tessellate_ms": 0.0
+      }
+    ],
+    "tessellate_ms": 0.0,
+    "threads": 2,
+    "truncated": false,
+    "unchecked": []
+  },
+  {
+    "bodies": 1,
+    "ms": 24.564249999999998,
+    "near": [],
+    "nearest": {
+      "Block": [
+        {
+          "body": "Plate",
+          "distance_mm": 0.0
+        }
+      ]
+    },
+    "overlaps": [
+      {
+        "a": "Plate",
+        "area_mm2": 190.0,
+        "b": "Block",
+        "bbox": {
+          "max": [
+            60.0,
+            40.0,
+            12.0
+          ],
+          "min": [
+            55.0,
+            35.0,
+            5.0
+          ]
+        },
+        "center": [
+          57.5,
+          37.5,
+          8.5
+        ],
+        "volume_mm3": 175.0
+      }
+    ],
+    "pairs_checked": 1,
+    "pairs_pruned": 0,
+    "pairs_reused": 0,
+    "truncated": false,
+    "unchecked": [],
+    "unchecked_count": 0
+  },
+  {
+    "bodies": 1,
+    "ms": 18.631584,
+    "near": [],
+    "nearest": {
+      "Stud": [
+        {
+          "body": "Block",
+          "distance_mm": 24.154759474226502
+        }
+      ]
+    },
+    "overlaps": [],
+    "pairs_checked": 0,
+    "pairs_pruned": 1,
+    "pairs_reused": 0,
+    "truncated": false,
+    "unchecked": [],
+    "unchecked_count": 0
+  },
+  {
+    "threads": [
+      {
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "axis_point": [
+          30.0,
+          19.999999999999996,
+          0.0
+        ],
+        "body": "Plate",
+        "designation": "M10",
+        "end": 12.0,
+        "feature": 3,
+        "form": "metric",
+        "hand": "right",
+        "internal": true,
+        "major_diameter": 10.0,
+        "pitch": 1.5,
+        "radius": 4.250000000000002,
+        "start": 0.0,
+        "starts": 1
+      },
+      {
+        "axis": [
+          0.0,
+          -0.0,
+          1.0
+        ],
+        "axis_point": [
+          30.0,
+          20.0,
+          -5.0
+        ],
+        "body": "Stud",
+        "designation": "M10",
+        "end": 30.000000000000004,
+        "feature": 5,
+        "form": "metric",
+        "hand": "right",
+        "internal": false,
+        "major_diameter": 10.0,
+        "pitch": 1.5,
+        "radius": 5.0,
+        "start": -8.881784197001252e-16,
+        "starts": 1
+      }
+    ]
+  },
+  {
+    "body": "Plate",
+    "results": [
+      {
+        "class": "outside"
+      },
+      {
+        "class": "outside"
+      },
+      {
+        "class": "inside"
+      }
+    ]
+  },
+  {
+    "active_sketch": null,
+    "bodies": [
+      "Plate",
+      "Stud",
+      "Block"
+    ],
+    "dirty": true,
+    "hidden_origin": [],
+    "marker": 6,
+    "metadata": {},
+    "name": "Untitled",
+    "params": [],
+    "path": null,
+    "redo": 0,
+    "revision": 7,
+    "selection": [],
+    "sketches": [],
+    "timeline": [
+      {
+        "id": 1,
+        "name": "Plate",
+        "type": "BoxFeature"
+      },
+      {
+        "id": 2,
+        "name": "Tap hole",
+        "type": "CylinderFeature"
+      },
+      {
+        "id": 3,
+        "name": "Plate thread",
+        "type": "ThreadFeature"
+      },
+      {
+        "id": 4,
+        "name": "Stud",
+        "type": "CylinderFeature"
+      },
+      {
+        "id": 5,
+        "name": "Stud thread",
+        "type": "ThreadFeature"
+      },
+      {
+        "id": 6,
+        "name": "Block",
+        "type": "BoxFeature"
+      }
+    ],
+    "undo": 6,
+    "units": "mm"
+  }
+]
