@@ -48,6 +48,15 @@ hole or internal thread within the thread's diameters. Its overlap is allowed up
 between the major diameter and the tap drill over the engaged length, plus 10 %. Declared `fit`
 pairs are allowed too. Anything else that overlaps is a collision.
 
+## Intent and processes
+
+A body's intent (process, material, print direction, nozzle) is stored next to its requirements.
+`process` routes the body: printed bodies get the print checks (`src/print.rs`), machined bodies
+are left to a machining check. Each print finding has a level: *fail* fails `printable`,
+*caution* is an open advisory that doesn't (a moderate warp risk), *info* is noted, *fine* is the
+measurement behind a pass. Overhang and footprint come from the mesh; bed contact from SolidCraft's
+exact faces, because a mesh lays a flat strip under any cylinder.
+
 ## Code
 
 The core (`assertions`, `model`, `eval`, `iso`) doesn't depend on WebAssembly. It reaches
@@ -56,6 +65,6 @@ and the panel) is WebAssembly-specific.
 
 ## Later
 
-Overhang and `min_section` on the mesh from `model.mesh`; snap-fit checks; sweeps over a design
-parameter instead of a joint; re-checking after each edit once SolidCraft lets a change listener
-update a panel.
+`min_section`; bridges told apart from overhangs; snap-fit checks; a machining requirement next to
+`printable`; sweeps over a design parameter instead of a joint; re-checking after each edit once
+SolidCraft lets a change listener update a panel.

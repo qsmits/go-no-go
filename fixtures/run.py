@@ -36,6 +36,8 @@ def run(name, ap):
         if req.get("process"):
             p["process"] = req["process"]
         steps.append(call(ap, "set-requirements", p))
+        if req.get("intent"):
+            steps.append(call(ap, "set-intent", {"body": body, **req["intent"]}))
     steps.append({"command": "document.inspect", "params": {"timeline": False, "bodies": False}})
     steps.append(call(ap, "check", {}))
     steps.append({"command": "document.inspect", "params": {"timeline": False, "bodies": False}})

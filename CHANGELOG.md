@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 (2026-12-11)
+- **Intent per body** (`set-intent`): process, material, print direction and nozzle, stored in the
+  design next to the requirements. Setting or removing requirements keeps it.
+- **Print checks** for printed bodies: overhang needing support (with where it is), bed contact
+  (from exact faces), walls under two perimeters, warping by material and footprint, and build
+  volume. As a `printable` requirement (pass or fail) and as automatic advisories for bodies
+  declared printed. The report gets a `print` block with the measurements.
+- Wall and print checks share one mesh per body.
+
 ## 0.4.0 (2026-12-11)
 - Renamed from AIE Validate to **Go/No-Go** (plugin id `go-no-go`). Agent tools are now
   `go-no-go.check`, `go-no-go.set-requirements` and so on.

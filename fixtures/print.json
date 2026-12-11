@@ -1,0 +1,188 @@
+{
+ "about": "Print checks: an L bracket whose shelf overhangs when printed as modelled and prints clean upside down; a thin fin; a roller lying on its side (no flat on the bed); a wide ABS plate (warping, automatic advisory for a body declared printed).",
+ "geometry": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 10,
+    "width": 10,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Bracket",
+    "operation": "new",
+    "body_name": "Bracket"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 20,
+    "width": 10,
+    "height": 2,
+    "corner": [
+     10,
+     0,
+     18
+    ],
+    "name": "Shelf",
+    "operation": "join",
+    "targets": [
+     "Bracket"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 10,
+    "width": 10,
+    "height": 20,
+    "corner": [
+     0,
+     20,
+     0
+    ],
+    "name": "Flipped",
+    "operation": "new",
+    "body_name": "Flipped"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 20,
+    "width": 10,
+    "height": 2,
+    "corner": [
+     10,
+     20,
+     18
+    ],
+    "name": "Shelf2",
+    "operation": "join",
+    "targets": [
+     "Flipped"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 220,
+    "width": 100,
+    "height": 4,
+    "corner": [
+     0,
+     50,
+     0
+    ],
+    "name": "Plate",
+    "operation": "new",
+    "body_name": "Plate"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 0.8,
+    "height": 20,
+    "corner": [
+     0,
+     200,
+     0
+    ],
+    "name": "Fin",
+    "operation": "new",
+    "body_name": "Fin"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 20,
+    "height": 40,
+    "base": [
+     0,
+     260,
+     10
+    ],
+    "axis": "X",
+    "name": "Roller",
+    "operation": "new",
+    "body_name": "Roller"
+   }
+  }
+ ],
+ "requirements": {
+  "Bracket": {
+   "lines": [
+    "printable",
+    "printable supports"
+   ],
+   "intent": {
+    "process": "printed",
+    "material": "PETG",
+    "up": "+Z"
+   }
+  },
+  "Flipped": {
+   "lines": [
+    "printable"
+   ],
+   "intent": {
+    "process": "printed",
+    "material": "PETG",
+    "up": "-Z"
+   }
+  },
+  "Fin": {
+   "lines": [
+    "printable"
+   ],
+   "intent": {
+    "process": "printed",
+    "material": "PLA",
+    "up": "+Z"
+   }
+  },
+  "Roller": {
+   "lines": [
+    "printable"
+   ],
+   "intent": {
+    "process": "printed",
+    "material": "PLA",
+    "up": "+Z"
+   }
+  },
+  "Plate": {
+   "lines": [
+    "single_solid"
+   ],
+   "intent": {
+    "process": "printed",
+    "material": "ABS",
+    "up": "+Z"
+   }
+  }
+ },
+ "expect": {
+  "status": "checks_failed",
+  "requirements": {
+   "passed": 3,
+   "failed": 3
+  },
+  "failed_src": [
+   "printable"
+  ],
+  "advisory_kinds": [
+   "warp"
+  ],
+  "no_undo_step": true
+ }
+}

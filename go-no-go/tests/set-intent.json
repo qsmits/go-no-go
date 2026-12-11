@@ -1,0 +1,2 @@
+{"entry": "set-intent", "params": {"body": "Bracket", "process": "printed", "material": "PETG", "up": "-Y", "nozzle": 0.6},
+ "expect": {"reply": {"result": {"target": "Bracket", "intent": {"process": "printed", "material": "PETG", "up": "-Y", "nozzle": 0.6}}}}}

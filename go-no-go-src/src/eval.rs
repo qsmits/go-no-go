@@ -1,13 +1,24 @@
 //! Evaluating requirements and the automatic checks, and writing the report:
 //! per-target results, problems, advisories, and one headline.
 
-use crate::assertions::{self, Assertion, FitKind, HoleSpec, Tol};
+use crate::assertions::{self, Assertion, FitKind, HoleSpec, PrintSpec, Tol};
+use crate::print;
 use crate::iso::{self, Standing};
 use crate::model::{self, Host, Model, cross, dist_to_line, dot, norm, scale, sub};
 use serde_json::{Value, json};
 use std::f64::consts::PI;
 
 pub const DESIGN: &str = "design";
+
+/// How much a print finding matters: `Fail` fails `printable`; `Caution` is an open advisory but
+/// doesn't fail it; `Info` is worth noting; `Fine` is the measurement behind a pass.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Level {
+    Fine,
+    Info,
+    Caution,
+    Fail,
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Outcome {
@@ -55,6 +66,8 @@ pub struct Report {
     pub unchecked_pairs: Vec<String>,
     /// Body pairs the collision check covered (all pairs less the unchecked ones).
     pub pairs_checked: usize,
+    /// Print measurements per body (`printable`, or a body declared printed).
+    pub print: Vec<(String, Value)>,
 }
 
 /// One requirement set: the lines declared for one body, or for the whole design.
@@ -62,6 +75,12 @@ pub struct Report {
 pub struct Target {
     pub name: String,
     pub process: Option<String>,
+    /// The material, e.g. `PETG` or `6082 aluminium`: printing judges warping by it.
+    pub material: Option<String>,
+    /// For printing: the direction pointing away from the bed (`+Z`, `-Y` …).
+    pub up: Option<String>,
+    /// For printing: the nozzle diameter (mm).
+    pub nozzle: Option<f64>,
     pub lines: Vec<String>,
 }
 
@@ -70,7 +89,8 @@ pub fn targets_from(doc: &Value) -> Vec<Target> {
     if let Some(map) = doc["targets"].as_object() {
         for (name, t) in map {
             let lines = t["lines"].as_array().into_iter().flatten().filter_map(|l| l.as_str().map(String::from)).collect();
-            out.push(Target { name: name.clone(), process: t["process"].as_str().map(String::from), lines });
+            let text = |k: &str| t[k].as_str().filter(|s| !s.trim().is_empty()).map(String::from);
+            out.push(Target { name: name.clone(), process: text("process"), material: text("material"), up: text("up"), nozzle: t["nozzle"].as_f64().filter(|n| *n > 0.0), lines });
         }
     }
     // The design's own lines first, then bodies by name.
@@ -142,24 +162,65 @@ pub fn check(host: &mut dyn Host, targets: &[Target], only: Option<&str>) -> Rep
         })
         .collect();
 
-    let mut ctx = Ctx { host, model: &model, declared_fits: &declared_fits, nearest_cache: Vec::new(), wall_cache: Vec::new() };
+    let mut ctx = Ctx {
+        host,
+        model: &model,
+        targets,
+        declared_fits: &declared_fits,
+        nearest_cache: Vec::new(),
+        wall_cache: Vec::new(),
+        mesh_cache: Vec::new(),
+        print_log: Vec::new(),
+    };
     for (target, src, a) in &parsed {
         let (outcome, msg) = ctx.eval(target, a);
         rep.lines.push(Line { target: target.clone(), src: src.clone(), outcome, msg, size: a.is_size() });
     }
     automatic(&mut ctx, &mut rep);
-    let printed = targets.iter().any(|t| t.process.as_deref() == Some("printed"));
-    let walls = parsed.iter().any(|(_, _, a)| matches!(a, Assertion::MinWall(_)));
+    let with_printable: Vec<&str> = parsed.iter().filter(|(_, _, a)| matches!(a, Assertion::Printable(_))).map(|(t, _, _)| t.as_str()).collect();
+    print_advisories(&mut ctx, &mut rep, &with_printable, only);
+    rep.print = std::mem::take(&mut ctx.print_log);
+    let walls = parsed.iter().any(|(_, _, a)| matches!(a, Assertion::MinWall(_) | Assertion::Printable(_)))
+        || targets.iter().any(|t| t.process.as_deref() == Some("printed"));
     rep.not_run = if walls { vec!["section area", "snap fits"] } else { vec!["wall thickness", "section area", "snap fits"] };
-    if printed {
-        rep.not_run.push("overhang (printed parts)");
-    }
     rep
+}
+
+/// For every body declared printed (and not already judged by a `printable` requirement): the
+/// same print checks, as advisories. Machined bodies are left to a machining check.
+fn print_advisories(ctx: &mut Ctx, rep: &mut Report, judged: &[&str], only: Option<&str>) {
+    let printed: Vec<String> = ctx
+        .targets
+        .iter()
+        .filter(|t| t.name != DESIGN && t.process.as_deref() == Some("printed") && !judged.contains(&t.name.as_str()))
+        .filter(|t| only.is_none_or(|o| o == t.name))
+        .map(|t| t.name.clone())
+        .collect();
+    for body in printed {
+        if ctx.body(&body).is_none() {
+            continue;
+        }
+        let spec = PrintSpec {
+            supports: false,
+            enclosed: false,
+            overhang_deg: print::DEFAULT_OVERHANG_DEG,
+            max_overhang_mm2: print::DEFAULT_MAX_OVERHANG_MM2,
+            bed: None,
+        };
+        for (kind, level, text) in ctx.print_findings(&body, &spec) {
+            if level != Level::Fine {
+                rep.advisories.push(Finding { kind: kind.into(), text: format!("{body} (printed): {text}"), open: matches!(level, Level::Caution | Level::Fail) });
+            }
+        }
+    }
 }
 
 struct Ctx<'a> {
     host: &'a mut dyn Host,
     model: &'a Model,
+    targets: &'a [Target],
+    mesh_cache: Vec<(String, Result<model::Mesh, String>)>,
+    print_log: Vec<(String, Value)>,
     declared_fits: &'a [(String, String, FitKind, Option<f64>)],
     nearest_cache: Vec<(String, String, Option<f64>)>,
     wall_cache: Vec<(String, Result<Option<(f64, [f64; 3], usize)>, String>)>,
@@ -363,6 +424,7 @@ impl Ctx<'_> {
             Assertion::Slot(_) | Assertion::Runs { .. } if design => (Fail, "this is a per-body check: declare it on the body, not on `design`".into()),
             Assertion::Slot(spec) => self.slot(target, spec),
             Assertion::MinWall(t) => self.min_wall(target, *t),
+            Assertion::Printable(p) => self.printable(target, p),
             Assertion::Runs { axis, at, from, to } => self.runs(target, *axis, *at, *from, *to),
             Assertion::Room { a, b, dir, dir_label, min } => {
                 if let Some(m) = self.missing(&[a, b]) {
@@ -449,8 +511,156 @@ impl Ctx<'_> {
         r
     }
 
+    /// A body's mesh, fetched once per check (the wall and print checks share it).
+    fn mesh(&mut self, body: &str) -> Result<model::Mesh, String> {
+        if let Some((_, m)) = self.mesh_cache.iter().find(|(b, _)| b == body) {
+            return m.clone();
+        }
+        let m = model::mesh(self.host, body);
+        self.mesh_cache.push((body.to_string(), m.clone()));
+        m
+    }
+
+    fn intent(&self, body: &str) -> Option<&Target> {
+        self.targets.iter().find(|t| t.name == body)
+    }
+
+    /// `printable` on a body: every print finding that isn't a note fails it.
+    fn printable(&mut self, target: &str, spec: &PrintSpec) -> (Outcome, String) {
+        if target == DESIGN {
+            return (Outcome::Skip, "`printable` goes on a body: write it under the body's name".into());
+        }
+        let findings = self.print_findings(target, spec);
+        if let Some((_, _, why)) = findings.iter().find(|(k, _, _)| *k == "print_unmeasured") {
+            return (Outcome::Skip, why.clone());
+        }
+        let failed: Vec<&str> = findings.iter().filter(|(_, l, _)| *l == Level::Fail).map(|(_, _, t)| t.as_str()).collect();
+        let notes: Vec<&str> = findings.iter().filter(|(_, l, _)| *l != Level::Fail).map(|(_, _, t)| t.as_str()).collect();
+        if failed.is_empty() {
+            (Outcome::Pass, notes.join("; "))
+        } else {
+            let mut msg = failed.join("; ");
+            if !notes.is_empty() {
+                msg.push_str(&format!(". Also: {}", notes.join("; ")));
+            }
+            (Outcome::Fail, msg)
+        }
+    }
+
+    /// The print checks for one body, each `(kind, open, text)`: an open finding is a failure
+    /// for `printable` and an open advisory otherwise; the rest are notes.
+    fn print_findings(&mut self, body: &str, spec: &PrintSpec) -> Vec<(&'static str, Level, String)> {
+        let intent = self.intent(body).cloned();
+        let mut out: Vec<(&'static str, Level, String)> = Vec::new();
+        let stated_up = intent.as_ref().and_then(|t| t.up.as_deref()).and_then(print::parse_up);
+        let (up, label) = stated_up.clone().unwrap_or(([0.0, 0.0, 1.0], "+Z".into()));
+        let mesh = match self.mesh(body) {
+            Ok(m) => m,
+            Err(e) => return vec![("print_unmeasured", Level::Info, format!("not measured: {e}"))],
+        };
+        let mut m = print::measure(&mesh, up, spec.overhang_deg);
+        if let Ok(faces) = self.host.run("model.faces", &json!({"body": body})) {
+            m.bed_contact_mm2 = print::exact_bed_contact(&faces, up, m.base);
+            if m.bed_contact_mm2 < 1.0 {
+                m.footprint = [0.0, 0.0];
+            }
+        }
+        let nozzle = intent.as_ref().and_then(|t| t.nozzle).unwrap_or(print::DEFAULT_NOZZLE_MM);
+        let min_wall = print::min_printable_wall(nozzle);
+        let p3 = |p: [f64; 3]| format!("({}, {}, {})", print::fmt(p[0]), print::fmt(p[1]), print::fmt(p[2]));
+        let side = format!("with {label} up{}", if stated_up.is_none() { " (assumed: state it with set-intent)" } else { "" });
+
+        // Overhang.
+        let over = m.overhang_mm2;
+        if over > spec.max_overhang_mm2 {
+            let (lo, hi) = (m.overhang_min.unwrap_or_default(), m.overhang_max.unwrap_or_default());
+            let what = format!(
+                "{} mm² of overhang steeper than {}° from vertical {side}, around {} (spanning {} to {})",
+                print::fmt(over),
+                print::fmt(spec.overhang_deg),
+                p3(m.overhang_at.unwrap_or_default()),
+                p3(lo),
+                p3(hi)
+            );
+            if spec.supports {
+                out.push(("overhang", Level::Info, format!("{what}: printed with supports")));
+            } else {
+                out.push(("overhang", Level::Fail, format!("{what}: needs supports. Chamfer it to {}° or less, print another side up, or allow supports (`printable supports`)", print::fmt(spec.overhang_deg))));
+            }
+        } else {
+            out.push(("overhang", Level::Fine, format!("support-free {side} ({} mm² of overhang, up to {} allowed)", print::fmt(over), print::fmt(spec.max_overhang_mm2))));
+        }
+
+        // Bed contact.
+        if m.bed_contact_mm2 < 1.0 {
+            out.push(("bed_contact", Level::Fail, format!("no flat face on the bed {side}: it would stand on an edge or a curve. Print another side up or add a flat")));
+        } else {
+            out.push(("bed_contact", Level::Fine, format!("{} mm² on the bed", print::fmt(m.bed_contact_mm2))));
+        }
+
+        // Walls: rays see only shown bodies.
+        if self.body(body).is_some_and(|b| !b.visible) {
+            out.push(("print_wall", Level::Info, "walls not measured: the body is hidden (the wall check casts rays)".into()));
+        } else {
+            match self.wall(body) {
+                Ok(Some((w, p, _))) if w + 0.02 < min_wall => out.push((
+                    "print_wall",
+                    Level::Fail,
+                    format!("thinnest wall {} mm at {}, under the {} mm that prints reliably with a {} mm nozzle (two perimeters)", print::fmt(w), p3(p), print::fmt(min_wall), print::fmt(nozzle)),
+                )),
+                Ok(Some((w, _, _))) => out.push(("print_wall", Level::Fine, format!("thinnest wall {} mm (≥ {} for a {} mm nozzle)", print::fmt(w), print::fmt(min_wall), print::fmt(nozzle)))),
+                Ok(None) => out.push(("print_wall", Level::Info, "no wall measured".into())),
+                Err(e) => out.push(("print_wall", Level::Info, format!("walls not measured: {e}"))),
+            }
+        }
+
+        // Warping, by material.
+        match intent.as_ref().and_then(|t| t.material.clone()) {
+            None => out.push(("warp", Level::Info, "material not stated (set-intent): warping not judged".into())),
+            Some(_) if m.footprint[0] <= 0.0 => out.push(("warp", Level::Info, "warping not judged: nothing lies flat on the bed".into())),
+            Some(name) => match print::warp_risk(&name, m.footprint[0], spec.enclosed) {
+                None => out.push(("warp", Level::Info, format!("warping not judged for `{name}`: known materials are {}", print::known_materials().join(", ")))),
+                Some((risk, text)) => out.push((
+                    "warp",
+                    match risk {
+                        print::Warp::High => Level::Fail,
+                        print::Warp::Moderate => Level::Caution,
+                        print::Warp::Low => Level::Fine,
+                    },
+                    text,
+                )),
+            },
+        }
+
+        // Build volume.
+        if let Some(bed) = spec.bed {
+            let size = format!("{} × {} × {} mm", print::fmt(m.plan[0]), print::fmt(m.plan[1]), print::fmt(m.height));
+            let vol = format!("{} × {} × {}", print::fmt(bed[0]), print::fmt(bed[1]), print::fmt(bed[2]));
+            if print::fits_bed(&m, bed) {
+                out.push(("bed_size", Level::Fine, format!("{size} fits the {vol} build volume")));
+            } else {
+                out.push(("bed_size", Level::Fail, format!("{size} {side} does not fit the {vol} build volume")));
+            }
+        }
+
+        if intent.as_ref().and_then(|t| t.process.as_deref()) == Some("machined") {
+            out.push(("print_intent", Level::Info, "the body is declared machined".into()));
+        }
+        self.print_log.retain(|(b, _)| b != body);
+        self.print_log.push((
+            body.to_string(),
+            json!({
+                "up": label, "up_stated": stated_up.is_some(), "overhang_mm2": over, "overhang_deg": spec.overhang_deg,
+                "support_free": over <= spec.max_overhang_mm2, "bed_contact_mm2": m.bed_contact_mm2,
+                "footprint_mm": m.footprint, "plan_mm": m.plan, "height_mm": m.height,
+                "material": intent.as_ref().and_then(|t| t.material.clone()), "nozzle_mm": nozzle, "min_printable_wall_mm": min_wall,
+            }),
+        ));
+        out
+    }
+
     fn wall_uncached(&mut self, body: &str) -> Result<Option<(f64, [f64; 3], usize)>, String> {
-        let mesh = model::mesh(self.host, body)?;
+        let mesh = self.mesh(body)?;
         let eps = 1e-3;
         let mut rays = Vec::new();
         let mut at = Vec::new();
@@ -1080,6 +1290,7 @@ impl Report {
             "advisories": self.advisories.iter().map(finding).collect::<Vec<_>>(),
             "intended_fits": self.fits.iter().map(|f| json!({"a": f.a, "b": f.b, "overlap_mm3": f.volume, "allowed_mm3": if f.allowed.is_finite() { json!(f.allowed) } else { Value::Null }, "why": f.source})).collect::<Vec<_>>(),
             "coverage": {"scope": "assertions", "not_run": self.not_run, "unchecked_pairs": self.unchecked_pairs, "pairs_checked": self.pairs_checked},
+            "print": self.print.iter().cloned().collect::<serde_json::Map<String, Value>>(),
         })
     }
 }

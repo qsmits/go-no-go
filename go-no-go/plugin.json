@@ -1,8 +1,8 @@
 {
   "id": "go-no-go",
   "name": "Go/No-Go",
-  "version": "0.4.0",
-  "description": "Requirements kept in the design, checked against what SolidCraft measures. State intent before modelling (requirements may name bodies not built yet); a check takes seconds: run it after each modelling stage.",
+  "version": "0.5.0",
+  "description": "Requirements and intent kept in the design, checked against what SolidCraft measures. Requirements may name bodies not built yet; run a check after each modelling stage. Printed bodies get print checks.",
   "capabilities": [
     "commands@0.2",
     "storage@0.1",
@@ -21,6 +21,7 @@
       "inspect.measure",
       "joint.sweep",
       "model.body_features",
+      "model.faces",
       "model.mesh",
       "model.threads",
       "storage.get",
@@ -72,7 +73,7 @@
             "lines": {
               "type": "string",
               "title": "Requirements",
-              "description": "One text (not a list): one requirement per line, or separated with `;`; `[Body]` starts another body's lines. On a body: single_solid; bbox X Y Z [tol=]; volume V; holes N; hole d= [through|blind] [axis=X|Y|Z] [depth=] [count=] [at=(x,y)]; slot w= l= [through|blind] [axis=] [count=]; thread M10 [female|male] [depth>=N]; min_wall T (thinnest wall, measured); runs axis=Z at=(x,y) from=z0 to=z1 (the body covers that straight line, e.g. a wire). On design: solids N; no_overlap A B; contact A B (they overlap); seated A B [gap=0.05] (they touch); clearance A B min=5; room A B along=+X min=60 (A can move that far along +X before touching B); fit A B [thread|press|any] [reason=any text] (an intended overlap); moves JOINT from= to=."
+              "description": "One text (not a list): one requirement per line, or separated with `;`; `[Body]` starts another body's lines. On a body: single_solid; bbox X Y Z [tol=]; volume V; holes N; hole d= [through|blind] [axis=X|Y|Z] [depth=] [count=] [at=(x,y)]; slot w= l= [through|blind] [axis=] [count=]; thread M10 [female|male] [depth>=N]; min_wall T (thinnest wall, measured); printable [supports] [enclosed] [overhang=45] [max=25] [bed=(x,y,z)] (prints in the body's intent: direction, material, nozzle from set-intent: no overhang needing support, a face on the bed, walls of two perimeters, warp risk not high, fits the bed); runs axis=Z at=(x,y) from=z0 to=z1 (the body covers that straight line, e.g. a wire). On design: solids N; no_overlap A B; contact A B (they overlap); seated A B [gap=0.05] (they touch); clearance A B min=5; room A B along=+X min=60 (A can move that far along +X before touching B); fit A B [thread|press|any] [reason=any text] (an intended overlap); moves JOINT from= to=."
             },
             "process": {
               "type": "string",
@@ -105,6 +106,83 @@
           }
         },
         "model_group": false
+      },
+      {
+        "name": "set-intent",
+        "effect": "edit",
+        "model_group": false,
+        "input_schema": {
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "required": [
+            "body"
+          ],
+          "properties": {
+            "body": {
+              "type": "string",
+              "title": "Body",
+              "description": "The body the intent is for."
+            },
+            "process": {
+              "type": "string",
+              "title": "Process",
+              "default": "none",
+              "description": "How the body is made. Printed bodies get the print checks; machined bodies are for a machining check.",
+              "oneOf": [
+                {
+                  "const": "none",
+                  "title": "Leave as is"
+                },
+                {
+                  "const": "printed",
+                  "title": "3D printed"
+                },
+                {
+                  "const": "machined",
+                  "title": "Machined"
+                },
+                {
+                  "const": "purchased",
+                  "title": "Bought in (standard part)"
+                },
+                {
+                  "const": "clear",
+                  "title": "Not stated"
+                }
+              ]
+            },
+            "material": {
+              "type": "string",
+              "title": "Material",
+              "default": "",
+              "description": "e.g. PLA, PETG, ASA, ABS, PA (nylon), PC, PP, TPU; `-CF`/`-GF` for fibre-filled grades; or a metal for machined parts. Printing judges warping by it. Empty leaves it as is; `clear` removes it."
+            },
+            "up": {
+              "type": "string",
+              "title": "Print direction (up)",
+              "default": "none",
+              "description": "The side facing away from the bed when printed: +Z means printed as modelled. `none` leaves it as is.",
+              "enum": [
+                "none",
+                "+Z",
+                "-Z",
+                "+X",
+                "-X",
+                "+Y",
+                "-Y",
+                "clear"
+              ]
+            },
+            "nozzle": {
+              "type": "number",
+              "title": "Nozzle (mm)",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 2,
+              "description": "Nozzle diameter; the thinnest printable wall is two perimeters, at least 1 mm. 0 leaves it as is (0.4 assumed when never set)."
+            }
+          }
+        }
       },
       {
         "name": "remove-requirements",

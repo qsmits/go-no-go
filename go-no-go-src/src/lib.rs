@@ -9,6 +9,7 @@ pub mod assertions;
 pub mod eval;
 pub mod iso;
 pub mod model;
+pub mod print;
 pub mod tables;
 
 use serde_json::{Value, json};
@@ -64,15 +65,19 @@ pub fn without(doc: &Value, target: &str, lines: Option<Vec<String>>) -> (Value,
         let count = t["lines"].as_array().map_or(0, |a| a.len());
         match &lines {
             None => {
-                map.remove(&name);
                 removed += count;
+                if has_intent(t) {
+                    t["lines"] = json!([]);
+                } else {
+                    map.remove(&name);
+                }
             }
             Some(drop) => {
                 let drop: Vec<Option<String>> = drop.iter().map(|l| norm(l)).collect();
                 if let Some(arr) = t["lines"].as_array_mut() {
                     arr.retain(|l| !drop.contains(&l.as_str().and_then(norm)));
                     removed += count - arr.len();
-                    if arr.is_empty() {
+                    if arr.is_empty() && !has_intent(t) {
                         map.remove(&name);
                     }
                 }
@@ -80,6 +85,68 @@ pub fn without(doc: &Value, target: &str, lines: Option<Vec<String>>) -> (Value,
         }
     }
     (doc, removed)
+}
+
+/// The intent fields a target can carry besides its lines.
+pub const INTENT_KEYS: [&str; 4] = ["process", "material", "up", "nozzle"];
+
+fn has_intent(t: &Value) -> bool {
+    INTENT_KEYS.iter().any(|k| !t[*k].is_null())
+}
+
+/// The document after `set-intent`: each given field replaces the stored one; `none` (or an
+/// empty text) leaves it as it is, `clear` removes it. Returns the target's new record, or what's wrong.
+pub fn with_intent(doc: &Value, target: &str, params: &Value) -> Result<Value, String> {
+    let mut doc = if doc.is_object() { doc.clone() } else { json!({}) };
+    doc["format"] = json!(1);
+    if !doc["targets"].is_object() {
+        doc["targets"] = json!({});
+    }
+    let mut t = doc["targets"][target].clone();
+    if !t.is_object() {
+        t = json!({"process": null, "lines": []});
+    }
+    let given = |k: &str| params[k].as_str().map(str::trim).filter(|v| !v.is_empty() && *v != "none");
+    if let Some(p) = given("process") {
+        match p {
+            "clear" => t["process"] = Value::Null,
+            "machined" | "printed" | "purchased" => t["process"] = json!(p),
+            _ => return Err(format!("process `{p}`: machined, printed, purchased, or clear")),
+        }
+    }
+    if let Some(m) = given("material") {
+        t["material"] = if m == "clear" { Value::Null } else { json!(m) };
+    }
+    if let Some(u) = given("up") {
+        t["up"] = if u == "clear" {
+            Value::Null
+        } else {
+            json!(print::parse_up(u).ok_or_else(|| format!("up `{u}`: one of +X, -X, +Y, -Y, +Z, -Z (the side facing away from the bed)"))?.1)
+        };
+    }
+    match &params["nozzle"] {
+        Value::Number(n) => {
+            let n = n.as_f64().unwrap_or(0.0);
+            if n == 0.0 {
+                // The form's default: leave it.
+            } else if (0.1..=2.0).contains(&n) {
+                t["nozzle"] = json!(n);
+            } else {
+                return Err(format!("nozzle {n} mm: give the nozzle diameter, 0.1 to 2 mm"));
+            }
+        }
+        Value::String(v) if v.trim() == "clear" => t["nozzle"] = Value::Null,
+        _ => {}
+    }
+    for k in ["material", "up", "nozzle"] {
+        if t[k].is_null() {
+            if let Some(o) = t.as_object_mut() {
+                o.remove(k);
+            }
+        }
+    }
+    doc["targets"][target] = t;
+    Ok(doc)
 }
 
 /// The new requirements document after `set_requirements`.
@@ -101,7 +168,11 @@ pub fn with_target(doc: &Value, target: &str, lines: Vec<String>, process: Optio
         Some(p) => json!(p),
         None => old.get("process").cloned().unwrap_or(Value::Null),
     };
-    doc["targets"][target] = json!({"process": process, "lines": all});
+    // Keep the rest of the target's intent (material, print direction, nozzle).
+    let mut rec = if old.is_object() { old.clone() } else { json!({}) };
+    rec["process"] = process;
+    rec["lines"] = json!(all);
+    doc["targets"][target] = rec;
     doc
 }
 
@@ -297,6 +368,25 @@ mod plugin {
                         Ok(json!({"targets": set}).to_string())
                     }
                 }
+                "set-intent" => {
+                    let target = params["body"].as_str().filter(|s| !s.trim().is_empty()).ok_or_else(|| invalid("body", "name the body"))?.trim().to_string();
+                    if target == eval::DESIGN {
+                        return Err(invalid("body", "intent belongs to a body, not to `design`"));
+                    }
+                    let doc = with_intent(&stored()?, &target, &params).map_err(|e| invalid("params", e))?;
+                    commands::run("storage.set", &json!({"document": doc}).to_string())?;
+                    let rec = doc["targets"][&target].clone();
+                    let mut notes = Vec::new();
+                    if let Some(m) = rec["material"].as_str() {
+                        if rec["process"].as_str() == Some("printed") && print::material(m).is_none() {
+                            notes.push(format!("warping is not judged for `{m}`: known print materials are {}", print::known_materials().join(", ")));
+                        }
+                    }
+                    if rec["process"].as_str() == Some("printed") && rec["up"].is_null() {
+                        notes.push("no print direction: +Z up is assumed; give `up`".to_string());
+                    }
+                    Ok(json!({"target": target, "intent": rec, "notes": notes}).to_string())
+                }
                 "remove-requirements" => {
                     let target = params["body"].as_str().filter(|s| !s.trim().is_empty()).ok_or_else(|| invalid("body", "name the body, `design`, or `*` for all"))?.trim();
                     let only = params["lines"].as_str().filter(|s| !s.trim().is_empty()).map(|_| split_lines(&params["lines"]));
@@ -367,6 +457,26 @@ mod tests {
         let s = sections("design", l);
         assert_eq!(s[0], ("design".to_string(), vec!["solids 3".to_string(), "no_overlap A B".to_string()]));
         assert_eq!(s[1], ("Plate".to_string(), vec!["bbox 60 40 12".to_string(), "holes 2".to_string()]));
+    }
+
+    #[test]
+    fn intent_lives_beside_the_lines() {
+        let doc = with_target(&json!({}), "Bracket", vec!["single_solid".into()], Some("printed"), false);
+        let doc = with_intent(&doc, "Bracket", &json!({"material": "PETG", "up": "-y", "nozzle": 0.6})).unwrap();
+        assert_eq!(doc["targets"]["Bracket"], json!({"process": "printed", "material": "PETG", "up": "-Y", "nozzle": 0.6, "lines": ["single_solid"]}));
+        // Setting requirements again keeps the intent; removing them keeps the body's record.
+        let doc = with_target(&doc, "Bracket", vec!["printable".into()], None, false);
+        assert_eq!(doc["targets"]["Bracket"]["material"], "PETG");
+        let (doc, n) = without(&doc, "Bracket", None);
+        assert_eq!(n, 1);
+        assert_eq!(doc["targets"]["Bracket"]["up"], "-Y");
+        // `clear` removes a field; a bad direction is refused.
+        let doc = with_intent(&doc, "Bracket", &json!({"material": "clear", "process": "none"})).unwrap();
+        assert!(doc["targets"]["Bracket"].get("material").is_none());
+        assert_eq!(doc["targets"]["Bracket"]["process"], "printed");
+        assert!(with_intent(&doc, "Bracket", &json!({"up": "sideways"})).is_err());
+        let t = eval::targets_from(&doc).pop().unwrap();
+        assert_eq!((t.up.as_deref(), t.nozzle), (Some("-Y"), Some(0.6)));
     }
 
     #[test]

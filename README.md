@@ -5,10 +5,11 @@ against them, using SolidCraft's own exact measurements. Requirements are short 
 (`bbox 60 40 12`, `hole d=3 through`, `clearance Lid Box min=0.5`), easy for people and agents to write.
 
 A check tells you, in seconds, whether the part still matches what was asked: sizes, holes,
-threads, wall thickness, clearances between parts, joint travel. It also flags problems nobody
+threads, wall thickness, clearances between parts, joint travel, and whether a printed part will
+print. It also flags problems nobody
 wrote down, such as collisions, open bodies, failed features and non-standard threads.
 
-Version 0.4.0. See [CHANGELOG.md](CHANGELOG.md).
+Version 0.5.0. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Install
 
@@ -22,20 +23,34 @@ Installing again over an older version is fine; no restart is needed.
 fits, coverage) and one row per finding, worst first. The panel's **Check** button runs it again.
 Widen the panel to read the Detail column.
 
-**With an agent.** An agent connected to SolidCraft's MCP server sees five tools:
+**With an agent.** An agent connected to SolidCraft's MCP server sees six tools:
 
 | Tool | Does |
 |---|---|
 | `go-no-go.set-requirements` | stores requirements for a body or the whole design (one undo step) |
+| `go-no-go.set-intent` | stores how a body is made: process, material, print direction, nozzle |
 | `go-no-go.check` | runs every check and returns the report as JSON |
 | `go-no-go.requirements` | lists the stored requirements |
 | `go-no-go.remove-requirements` | removes a body's requirements, or single lines |
 | `go-no-go.spec` | looks up a metric thread: standard or not, stock or not, tap drill |
 
-The usual flow: the agent writes the requirements before modelling (a requirement may name a body
-that doesn't exist yet; it reads as *pending*), then runs `check` after each modelling stage.
+The usual flow: the agent writes the requirements and the intent before modelling (a requirement
+may name a body that doesn't exist yet; it reads as *pending*), then runs `check` after each
+modelling stage.
 
-Requirements are saved in the `.sc` file, so they travel with the design and undo with it.
+Requirements and intent are saved in the `.sc` file, so they travel with the design and undo with
+it: a check gives the same answer for everyone who opens it.
+
+## Intent: how a body is made
+
+`set-intent` stores, per body:
+
+| Field | Values | Used for |
+|---|---|---|
+| `process` | `printed`, `machined`, `purchased` | which checks apply: printed bodies get the print checks; machined bodies are for a machining check |
+| `material` | `PLA`, `PETG`, `ASA`, `ABS`, `PA` (nylon), `PC`, `PP`, `TPU`, with `-CF`/`-GF` for fibre-filled grades; any text for other processes | warping, by material |
+| `up` | `+Z` (as modelled), `-Z`, `+X`, `-X`, `+Y`, `-Y` | the side facing away from the bed when printed |
+| `nozzle` | mm (0.4 when not stated) | the thinnest printable wall: two perimeters, at least 1 mm |
 
 ## The requirements language
 
@@ -55,6 +70,7 @@ to another body, so one call can set several bodies. Body names with spaces go i
 | `slot w=6 l=26 [through\|blind] [axis=] [count=]` | obround slots (overall length) |
 | `min_wall 1.2` | the thinnest wall, measured with rays (curved walls read up to 0.02 mm thin) |
 | `runs axis=Z at=(x,y) from=z0 to=z1` | the body covers that straight line, e.g. a wire's cutting run |
+| `printable [supports] [enclosed] [overhang=45] [max=25] [bed=(x,y,z)]` | it prints in its stated direction and material (see below) |
 
 **On `design`**
 
@@ -90,10 +106,46 @@ These always run, whatever requirements are stored:
   ISO thread that isn't a stock size is noted; a tapped bore that isn't the tap drill is an
   advisory; a tapped bore at or above the major diameter is a problem (nothing for the tap to cut).
 
+**Printed bodies:** a body whose intent says `printed` gets the print checks below as
+advisories, unless a `printable` requirement already judges it.
+
+## Print checks
+
+Measured on the body's mesh, in its print direction (`up`; `+Z` when not stated, and the report
+says so):
+
+| Check | Fails `printable` when | Default |
+|---|---|---|
+| Overhang | the downward faces steeper than the overhang angle (from vertical), above the first 0.5 mm, add up to more than `max` mm². `supports` accepts them. The message says where they are. | 45°, 25 mm² |
+| Bed contact | no flat face lies on the bed (it would stand on an edge or a curve). Measured on SolidCraft's exact faces. | |
+| Walls | the thinnest wall is under two perimeters of the nozzle (at least 1 mm) | 0.4 mm nozzle |
+| Warping | the footprint on the bed is longer than the material usually prints flat. Between 70 % and 100 % of that, a warping material (ASA, ABS, PA, PC, PP) gets an open advisory, but `printable` still passes. `enclosed` allows larger parts. | see `src/print.rs` |
+| Build volume | with `bed=(x,y,z)`: the part doesn't fit, even turned on the bed | |
+
+The warping sizes are rules of thumb for FDM printing on an open printer (PLA 250 mm, PETG 200,
+ASA 120, ABS 80, PA/PC/PP 60; about twice that enclosed; fibre-filled grades 1.5×), and every
+message says so. The report's `print` block gives the measurements per body: overhang, bed
+contact, footprint, plan size and height.
+
 **Status:** *failed* when anything failed or there is a problem; *passed* only when something
 passed and nothing was skipped, unsupported or unchecked; *needs review* otherwise. For example:
 
 `Requirements 10/12 passed, 1 failed, 1 unsupported; 1 problem (Plate/Block overlap 175.0 mm³ …); no advisories; 1 intended fit allowed.`
+
+## Working with a machining check
+
+Printing and machining share the intent: `process` routes a body to the print checks or to a
+machining check, and `material` serves both. A machining check (such as m11y's) fits in as a
+requirement kind next to `printable`, e.g. `machinable score>=70 setups<=2`, reading the same
+intent. To add one:
+
+- **Language:** a variant and its parser in `src/assertions.rs`, like `Printable`.
+- **Evaluation:** a branch in `Ctx::eval` (`src/eval.rs`) returning pass or fail with a message.
+  The body's intent is `Ctx::intent(body)`.
+- **Automatic checks:** advisories for bodies declared `machined`, next to `print_advisories`.
+- **Host commands:** every SolidCraft command the plugin calls must be listed in
+  `runtime.commands` in `go-no-go/plugin.json`.
+- **Tests:** an end-to-end example in `fixtures/`, like `fixtures/print.json`.
 
 ## Known limits
 
@@ -107,6 +159,8 @@ passed and nothing was skipped, unsupported or unchecked; *needs review* otherwi
 - On cut (modelled) threads, `female`/`male` and `depth>=` are skipped with the reason: SolidCraft
   records axis and length only for cosmetic threads.
 - The thread table covers metric ISO 261 threads only.
+- Print checks read top-level bodies only (SolidCraft gives a component's mesh in its own frame),
+  and print directions are the six axis directions. Bridges are counted as overhang.
 
 ## Building from source
 

@@ -1,0 +1,2 @@
+{"entry": "set-intent", "params": {"body": "Bracket", "up": "sideways"},
+ "expect": {"error": "invalid_input"}}

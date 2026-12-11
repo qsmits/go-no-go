@@ -1,6 +1,7 @@
 //! The assertion language. Besides sizes, holes, threads and pairs, it has
 //! `fit` (an intended overlap), `moves` (a joint sweep), `room` (travel room along a direction),
-//! `runs` (a body follows a straight line, e.g. a wire), `slot`, and `min_wall` (measured here).
+//! `runs` (a body follows a straight line, e.g. a wire), `slot`, `min_wall` (measured here) and
+//! `printable` (3D printing in the body's stated direction and material).
 //!
 //! One assertion per line; `#` starts a comment; commas are spaces; keywords ignore case.
 
@@ -26,6 +27,19 @@ pub struct HoleSpec {
     pub at_tol: f64,
     /// For `slot`: the slot's length (the hole's `d` is its width).
     pub len: Option<f64>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct PrintSpec {
+    /// Supports are acceptable: overhang is reported, not failed.
+    pub supports: bool,
+    /// Printed in an enclosed, heated chamber (larger parts in warping materials).
+    pub enclosed: bool,
+    /// Overhang angle from vertical that prints without support.
+    pub overhang_deg: f64,
+    /// Overhang area (mm²) still counted as support-free.
+    pub max_overhang_mm2: f64,
+    pub bed: Option<[f64; 3]>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -58,6 +72,11 @@ pub enum Assertion {
     Slot(HoleSpec),
     /// `min_wall 1.2` on a body: the thinnest wall, measured with rays from the body's surface.
     MinWall(f64),
+    /// `printable [supports] [enclosed] [overhang=45] [max=25] [bed=(x,y,z)]` on a body: it prints
+    /// in its stated direction and material: no overhang needing support (unless `supports`), a
+    /// face on the bed, walls thick enough for the nozzle, a warp risk that isn't high, and, with
+    /// `bed=`, it fits the build volume.
+    Printable(PrintSpec),
     /// A kind the language knows that this version cannot evaluate in SolidCraft yet.
     Unsupported { kind: String, why: &'static str },
 }
@@ -391,6 +410,41 @@ pub fn parse(line: &str) -> Result<Assertion, String> {
             }
         }
         "slot" => parse_hole(args, &vectors, true),
+        "printable" => {
+            let mut p = PrintSpec {
+                supports: false,
+                enclosed: false,
+                overhang_deg: crate::print::DEFAULT_OVERHANG_DEG,
+                max_overhang_mm2: crate::print::DEFAULT_MAX_OVERHANG_MM2,
+                bed: None,
+            };
+            let usage = "`printable [supports] [enclosed] [overhang=45] [max=25] [bed=(x,y,z)]`";
+            for t in args {
+                match kv(t) {
+                    Some((k, v)) => match k.as_str() {
+                        "overhang" => {
+                            p.overhang_deg = num(v.trim_end_matches('°').trim_end_matches("deg")).filter(|a| *a > 0.0 && *a < 90.0).ok_or("`overhang=` takes an angle from vertical between 0 and 90, e.g. 45")?
+                        }
+                        "max" => p.max_overhang_mm2 = num(&v).filter(|a| *a >= 0.0).ok_or("`max=` takes an overhang area in mm², e.g. 25")?,
+                        "supports" => p.supports = !matches!(v.to_ascii_lowercase().as_str(), "no" | "none" | "false" | "0"),
+                        _ => return Err(format!("unknown key `{k}` for printable: {usage}")),
+                    },
+                    None => match t.to_ascii_lowercase().as_str() {
+                        "supports" | "supported" => p.supports = true,
+                        "enclosed" | "enclosure" => p.enclosed = true,
+                        other => return Err(format!("unknown word `{other}` for printable: {usage}")),
+                    },
+                }
+            }
+            for (k, v) in &vectors {
+                match k.as_str() {
+                    "bed" if v.len() == 3 && v.iter().all(|x| *x > 0.0) => p.bed = Some([v[0], v[1], v[2]]),
+                    "bed" => return Err("`bed=(x,y,z)` takes the build volume in mm, e.g. bed=(256,256,256)".into()),
+                    _ => return Err(format!("unknown key `{k}` for printable: {usage}")),
+                }
+            }
+            Ok(Assertion::Printable(p))
+        }
         "min_section" => Ok(Assertion::Unsupported { kind: head, why: "section-area analysis is not in this version" }),
         "assembles" | "engages" | "retained" => {
             Ok(Assertion::Unsupported { kind: head, why: "snap-fit checks are not in this version" })
@@ -536,6 +590,11 @@ mod tests {
         );
         assert!(parse("thread M30x1 external length=80").is_err());
         assert_eq!(parse("min_wall 1.2"), Ok(Assertion::MinWall(1.2)));
+        let Ok(Assertion::Printable(p)) = parse("printable enclosed overhang=50 bed=(256, 256, 250)") else { panic!() };
+        assert!(p.enclosed && !p.supports && p.overhang_deg == 50.0 && p.bed == Some([256.0, 256.0, 250.0]));
+        assert_eq!(parse("printable").map(|a| matches!(a, Assertion::Printable(PrintSpec { supports: false, .. }))), Ok(true));
+        assert!(parse("printable sideways").is_err());
+        assert!(parse("printable overhang=95").is_err());
         assert!(matches!(parse("fit Stud Plate thread reason=tapped_hole"), Ok(Assertion::Fit { kind: FitKind::Thread, .. })));
         let Ok(Assertion::Fit { reason, .. }) = parse("fit Drum Shaft any reason=drum turns and screws along") else { panic!() };
         assert_eq!(reason.as_deref(), Some("drum turns and screws along"));

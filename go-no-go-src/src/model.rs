@@ -382,6 +382,7 @@ fn classify_through(host: &mut dyn Host, m: &mut Model) {
 
 /// A body's triangle mesh in world millimetres (top-level bodies only: SolidCraft gives the mesh
 /// in its component's frame).
+#[derive(Clone)]
 pub struct Mesh {
     pub positions: Vec<[f64; 3]>,
     pub triangles: Vec<[usize; 3]>,
