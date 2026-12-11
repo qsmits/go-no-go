@@ -1,5 +1,5 @@
-//! Evaluating requirements and the automatic checks, and writing the report in AI Engineering's
-//! shape: per-target results, problems, advisories, and one headline.
+//! Evaluating requirements and the automatic checks, and writing the report:
+//! per-target results, problems, advisories, and one headline.
 
 use crate::assertions::{self, Assertion, FitKind, HoleSpec, Tol};
 use crate::iso::{self, Standing};

@@ -1,8 +1,8 @@
 # Go/No-Go
 
 A SolidCraft plugin that keeps a design's **requirements inside the design** and checks the design
-against them, using SolidCraft's own exact measurements. Requirements use the same assertion
-language agents already write for AI Engineering, so the same lines work in both.
+against them, using SolidCraft's own exact measurements. Requirements are short lines of text
+(`bbox 60 40 12`, `hole d=3 through`, `clearance Lid Box min=0.5`), easy for people and agents to write.
 
 A check tells you, in seconds, whether the part still matches what was asked: sizes, holes,
 threads, wall thickness, clearances between parts, joint travel. It also flags problems nobody
@@ -27,7 +27,7 @@ Widen the panel to read the Detail column.
 | Tool | Does |
 |---|---|
 | `go-no-go.set-requirements` | stores requirements for a body or the whole design (one undo step) |
-| `go-no-go.check` | runs every check and returns the report as JSON, in AI Engineering's shape |
+| `go-no-go.check` | runs every check and returns the report as JSON |
 | `go-no-go.requirements` | lists the stored requirements |
 | `go-no-go.remove-requirements` | removes a body's requirements, or single lines |
 | `go-no-go.spec` | looks up a metric thread: standard or not, stock or not, tap drill |
@@ -128,7 +128,7 @@ go-no-go-src/      the Rust crate
   src/model.rs         reads the design through SolidCraft commands (the Host trait)
   src/eval.rs          evaluation, automatic checks, report and headline
   src/iso.rs           thread knowledge: ISO 261, stock table, tap drills
-  src/tables.rs        generated from LLMCAD's llmcad_std/tables.py
+  src/tables.rs        stock metric threads (generated; from cq_warehouse's data and ISO 261/262)
   src/lib.rs           entries and the panel (WebAssembly only)
 fixtures/              end-to-end designs and requirements
 docs/design.md         why it is built this way
@@ -136,7 +136,7 @@ docs/solidcraft-findings.md   SolidCraft issues found along the way
 ```
 
 The core (`assertions`, `model`, `eval`, `iso`) doesn't depend on WebAssembly; it reaches
-SolidCraft only through the `Host` trait, so the same Rust could serve AI Engineering through PyO3.
+SolidCraft only through the `Host` trait.
 
 ## License
 

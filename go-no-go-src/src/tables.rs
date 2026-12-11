@@ -1,4 +1,4 @@
-// GENERATED from LLMCAD app/llmcad_std/tables.py (cq_warehouse CSV + ISO 261/262). Do not hand-edit.
+// GENERATED from cq_warehouse's thread data and ISO 261/262. Do not hand-edit.
 /// Stock metric threads: (key, nominal d, pitch, coarse, tap drill).
 pub const THREADS: &[(&str, f64, f64, bool, f64)] = &[
     ("M2x0.4", 2.0, 0.4, true, 1.6),

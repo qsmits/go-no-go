@@ -2,7 +2,7 @@
 name = "go-no-go"
 version = "0.1.0"
 edition = "2024"
-description = "AI Engineering's validation layer as a SolidCraft plugin"
+description = "Requirements kept in a SolidCraft design, checked against what SolidCraft measures"
 
 # A crate of its own.
 [workspace]

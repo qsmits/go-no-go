@@ -1,4 +1,4 @@
-//! The assertion language, as LLMCAD's `assertcheck.py` parses it, plus kinds new in SolidCraft:
+//! The assertion language. Besides sizes, holes, threads and pairs, it has
 //! `fit` (an intended overlap), `moves` (a joint sweep), `room` (travel room along a direction),
 //! `runs` (a body follows a straight line, e.g. a wire), `slot`, and `min_wall` (measured here).
 //!
@@ -58,7 +58,7 @@ pub enum Assertion {
     Slot(HoleSpec),
     /// `min_wall 1.2` on a body: the thinnest wall, measured with rays from the body's surface.
     MinWall(f64),
-    /// A kind AI Engineering knows that this version cannot evaluate in SolidCraft yet.
+    /// A kind the language knows that this version cannot evaluate in SolidCraft yet.
     Unsupported { kind: String, why: &'static str },
 }
 
@@ -445,7 +445,7 @@ fn parse_hole(args: &[&str], vectors: &[(String, Vec<f64>)], slot: bool) -> Resu
                         _ => return Err(format!("unknown axis `{v}`: X, Y, Z or (x,y,z)")),
                     })
                 }
-                _ => {} // LLMCAD ignores unknown keys on `hole`
+                _ => {} // unknown keys on `hole` are ignored
             }
         } else if lower == "through" {
             h.through = Some(true);
@@ -503,7 +503,7 @@ fn parse_thread(args: &[&str]) -> Result<Assertion, String> {
                 } else if let Some(v) = lower.strip_prefix("count=") {
                     count = Some(v.parse().map_err(|_| "bad count")?);
                 } else if lower.starts_with("mode=") || lower.starts_with("construction=") {
-                    // How the thread is built in AI Engineering: irrelevant to a SolidCraft thread feature.
+                    // How the thread is modelled: irrelevant to a SolidCraft thread feature.
                 } else if lower.starts_with("length=") {
                     return Err("`length=` is not a thread key: write `depth>=N` for the engaged length".into());
                 } else {

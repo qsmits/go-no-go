@@ -22,8 +22,8 @@ const ISO261_FINE: &[(f64, &[f64])] = &[
     (64.0, &[4.0, 3.0, 2.0, 1.5]),
 ];
 
-/// ISO 261 coarse pitches, all three choices (the LLMCAD table stops at M20 and skips the
-/// second and third choices).
+/// ISO 261 coarse pitches, all three choices (the stock table in `tables.rs` stops at M20
+/// and skips the second and third choices).
 const ISO261_COARSE: &[(f64, f64)] = &[
     (1.0, 0.25), (1.2, 0.25), (1.4, 0.3), (1.6, 0.35), (1.8, 0.35), (2.0, 0.4), (2.2, 0.45),
     (2.5, 0.45), (3.0, 0.5), (3.5, 0.6), (4.0, 0.7), (4.5, 0.75), (5.0, 0.8), (6.0, 1.0),
@@ -38,7 +38,7 @@ pub enum Standing {
     Stock,
     /// An ISO 261 size and pitch, but not an everyday stock item.
     Iso261,
-    /// Not an ISO 261 combination (a synthesized thread in LLMCAD's terms).
+    /// Not an ISO 261 combination.
     NonStandard,
 }
 
