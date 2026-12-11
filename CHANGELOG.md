@@ -2,8 +2,7 @@
 
 ## 0.4.0 (2026-12-11)
 - Renamed from AIE Validate to **Go/No-Go** (plugin id `go-no-go`). Agent tools are now
-  `go-no-go.check`, `go-no-go.set-requirements` and so on. Requirements stored by AIE Validate are
-  not read by Go/No-Go: a design's stored data is filed under the plugin id.
+  `go-no-go.check`, `go-no-go.set-requirements` and so on.
 - Licensed under the Apache License 2.0.
 
 ## 0.3.3 (2026-12-11)

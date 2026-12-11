@@ -95,17 +95,6 @@ passed and nothing was skipped, unsupported or unchecked; *needs review* otherwi
 
 `Requirements 10/12 passed, 1 failed, 1 unsupported; 1 problem (Plate/Block overlap 175.0 mm³ …); no advisories; 1 intended fit allowed.`
 
-## Coming from AIE Validate
-
-Go/No-Go was called AIE Validate up to 0.3.3. A design's requirements are filed under the plugin's
-id, so designs set up with AIE Validate need moving once (close them in SolidCraft first):
-
-```sh
-python3 migrate-from-aie-validate.py design.sc [more.sc ...]
-```
-
-It adds Go/No-Go's copy, keeps everything else byte for byte, and leaves a backup next to each file.
-
 ## Known limits
 
 - **Agents are asked to approve every check.** `check` only reads, but SolidCraft marks some of
