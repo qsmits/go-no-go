@@ -10,12 +10,14 @@ threads, wall thickness, clearances between parts, joint travel, and whether a p
 print. It also flags problems nobody
 wrote down, such as collisions, open bodies, failed features and non-standard threads.
 
-Version 0.5.1. See [CHANGELOG.md](CHANGELOG.md).
+![The Checks panel next to a motor bracket: 6 of 8 requirements passed, 2 failed](docs/cover.png)
+
+Version 0.5.2. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Install
 
 Download `go-no-go.zip` from the
-[latest release](https://github.com/Jule-Labs/go-no-go/releases/latest). Then in SolidCraft (0.49 or
+[latest release](https://github.com/Jule-Labs/go-no-go/releases/latest). Then in SolidCraft (0.52 or
 later): **Preferences › Plugins › Install plugin…** and pick the zip.
 Installing again over an older version is fine; no restart is needed.
 
@@ -156,11 +158,12 @@ intent. To add one:
   the queries it needs as edits, so the plugin has to declare it an edit. It never changes the
   design and adds no undo step. (Upstream issue: finding 1 in
   [docs/solidcraft-findings.md](docs/solidcraft-findings.md).)
-- Checks don't re-run on every edit; use the Check button (SolidCraft can't yet update a plugin
-  panel from a change listener).
+- Checks don't re-run on every edit; use the Check button. SolidCraft's change listeners can update
+  a panel, but get 0.1 s and read-only commands, which is too little for a check.
 - `min_wall` and `room` see only shown bodies; hidden bodies are skipped with a message.
-- On cut (modelled) threads, `female`/`male` and `depth>=` are skipped with the reason: SolidCraft
-  records axis and length only for cosmetic threads.
+- On cut (modelled) threads, `female`/`male` and `depth>=` need SolidCraft 0.56 or later; older
+  versions list only cosmetic threads, so they are skipped with the reason. SolidCraft's hole finder
+  does not see a hole once its thread is cut, so `hole` and `holes` miss it: use `thread`.
 - The thread table covers metric ISO 261 threads only.
 - Print checks read top-level bodies only (SolidCraft gives a component's mesh in its own frame),
   and print directions are the six axis directions. Bridges are counted as overhang.

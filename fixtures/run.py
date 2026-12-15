@@ -4,6 +4,7 @@
 
 A fixture is fixtures/<name>.json: {"geometry": [steps] or "design": "file.sc",
 "requirements": {"<body or design>": {"lines": [...], "process": "..."}}, "expect": {...}}.
+"expect_since": {"0.56.0": {...}} replaces those keys of "expect" from that SolidCraft version on.
 The plugin must be installed in .dev-plugins first (./dev-install.sh); expect checks the report.
 """
 import json
@@ -82,9 +83,23 @@ def show(rep):
         print("  FIT      ", f["a"], f["b"], round(f["overlap_mm3"], 2), "|", f["why"])
 
 
+def version(text):
+    return tuple(int(n) for n in text.split()[-1].split("-")[0].split("."))
+
+
+def expected(fx):
+    """The fixture's expectations for the SolidCraft version under test."""
+    here = version(subprocess.run([CLI, "--version"], check=True, capture_output=True, text=True).stdout)
+    exp = dict(fx.get("expect", {}))
+    for since in sorted(fx.get("expect_since", {}), key=version):
+        if here >= version(since):
+            exp.update(fx["expect_since"][since])
+    return exp
+
+
 def verify(fx, rep):
     """Compare the report with the fixture's expectations; returns failures."""
-    exp = fx.get("expect", {})
+    exp = expected(fx)
     bad = []
     if "status" in exp and rep["status"] != exp["status"]:
         bad.append(f"status {rep['status']} != {exp['status']}")
@@ -102,6 +117,9 @@ def verify(fx, rep):
     for want in exp.get("advisory_kinds", []):
         if not any(a["kind"] == want for a in rep["advisories"]):
             bad.append(f"expected an advisory of kind {want}")
+    kinds = sorted(a["kind"] for a in rep["advisories"])
+    if "all_advisory_kinds" in exp and kinds != sorted(exp["all_advisory_kinds"]):
+        bad.append(f"advisory kinds {kinds} != {sorted(exp['all_advisory_kinds'])}")
     if exp.get("no_undo_step") and rep["_undo"][0] != rep["_undo"][1]:
         bad.append(f"check added an undo step {rep['_undo']}")
     return bad

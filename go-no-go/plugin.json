@@ -1,7 +1,7 @@
 {
   "id": "go-no-go",
   "name": "Go/No-Go",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Unit tests for your 3D model. Write down what must stay true (sizes, holes, threads, clearances, joint travel), then check it after every change. Also finds collisions, open bodies and 3D print problems.",
   "updates": {
     "github": "Jule-Labs/go-no-go"

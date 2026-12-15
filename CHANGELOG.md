@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.2 (2026-12-15)
+For SolidCraft 0.56 and later, which list cut (modelled) threads with their axis and length. Tested
+on SolidCraft 0.52 and 0.65.
+- `thread` requirements check `female`/`male` and `depth>=` on cut threads; the wrong gender fails
+  instead of being skipped.
+- No tap drill or blank size advisory on a cut thread: SolidCraft sets the hole or shaft to the
+  thread's own size.
+- A cut thread that isn't ISO 261 is reported once, not twice.
+- `solidcraft-workshop.json`, for the SolidCraft Workshop.
+
 ## 0.5.1 (2026-12-15)
 - The repository moved to [Jule-Labs/go-no-go](https://github.com/Jule-Labs/go-no-go). The plugin
   now names it for updates, so SolidCraft can offer new releases. Needs SolidCraft 0.49 or later.

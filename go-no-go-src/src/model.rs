@@ -60,6 +60,8 @@ pub struct Thread {
     pub axis_point: [f64; 3],
     pub start: f64,
     pub end: f64,
+    /// Cut into the body (modelled), not a cosmetic marking. SolidCraft lists these too since 0.56.
+    pub cut: bool,
 }
 
 impl Thread {
@@ -78,12 +80,14 @@ pub struct Overlap {
     pub extent: Option<[f64; 3]>,
 }
 
-/// A modelled (cut) thread. SolidCraft records only cosmetic threads in `model.threads`, so these
-/// come from the thread features in the timeline: size and body are known, not the axis or length.
+/// A modelled (cut) thread, read from the thread features in the timeline: size and body are
+/// known, not the axis or length. Before 0.56, SolidCraft listed only cosmetic threads in
+/// `model.threads`, so this is all there is; since then the thread is in `Model::threads` as well.
 #[derive(Clone, Debug)]
 pub struct CutThread {
     pub body: String,
     pub feature: String,
+    pub feature_id: i64,
     pub designation: String,
     pub major: f64,
     pub pitch: f64,
@@ -118,6 +122,11 @@ pub struct Model {
 }
 
 impl Model {
+    /// `model.threads` lists this cut thread on its body, so its gender and length are known there.
+    pub fn is_listed(&self, c: &CutThread) -> bool {
+        self.threads.iter().any(|t| t.cut && t.feature == Some(c.feature_id) && t.body == c.body)
+    }
+
     /// The thread was made inside an inserted library part (a nut, a screw), not by this design.
     pub fn is_library_thread(&self, t: &Thread) -> bool {
         self.root_bodies.as_ref().is_some_and(|own| !own.contains(&t.body))
@@ -194,6 +203,7 @@ pub fn read(host: &mut dyn Host, interference: bool) -> Model {
                     axis_point: v3(&t["axis_point"]).unwrap_or_default(),
                     start: t["start"].as_f64().unwrap_or(0.0),
                     end: t["end"].as_f64().unwrap_or(0.0),
+                    cut: false,
                 });
             }
         }
@@ -333,6 +343,9 @@ fn read_cut_threads(host: &mut dyn Host, m: &mut Model, features: &[(i64, String
     if found.is_empty() {
         return;
     }
+    for t in &mut m.threads {
+        t.cut = t.feature.is_some_and(|f| found.iter().any(|(id, ..)| *id == f));
+    }
     let Ok(r) = host.run("model.body_features", &json!({})) else {
         m.read_errors.push("model.body_features: could not tell which bodies the cut threads are on".into());
         return;
@@ -344,7 +357,7 @@ fn read_cut_threads(host: &mut dyn Host, m: &mut Model, features: &[(i64, String
             for (id, name, des, point) in &found {
                 if *id == fid {
                     let (major, pitch) = crate::iso::parse_metric(des).unwrap_or((0.0, 0.0));
-                    m.cut_threads.push(CutThread { body: body.clone(), feature: name.clone(), designation: des.clone(), major, pitch, point: *point });
+                    m.cut_threads.push(CutThread { body: body.clone(), feature: name.clone(), feature_id: fid, designation: des.clone(), major, pitch, point: *point });
                 }
             }
         }

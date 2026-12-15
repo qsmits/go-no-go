@@ -883,13 +883,14 @@ impl Ctx<'_> {
             format!("{} {} length {}", iso::info(t.major, t.pitch).canon, if t.internal { "female" } else { "male" }, fmt(t.length()))
         };
         if m.is_empty() {
-            // Cut (modelled) threads: SolidCraft lists only their feature, so size and body are
-            // known but not internal/external or length.
+            // Cut (modelled) threads that `model.threads` doesn't list (SolidCraft before 0.56):
+            // size and body are known from their feature, but not internal/external or length.
             let cut: Vec<&model::CutThread> = self
                 .model
                 .cut_threads
                 .iter()
                 .filter(|t| t.body == target && (t.major - d).abs() <= 0.05 && p.is_none_or(|p| (t.pitch - p).abs() <= 1e-3))
+                .filter(|t| !self.model.is_listed(t))
                 .collect();
             if !cut.is_empty() {
                 if count.is_some_and(|n| cut.len() as u64 != n) {
@@ -898,7 +899,7 @@ impl Ctx<'_> {
                 let names: Vec<String> = cut.iter().map(|t| format!("{} ({})", t.designation, t.feature)).collect();
                 let unmeasured = if depth_min.is_some() || female.is_some() { "length and inside/outside cannot be read from a cut thread" } else { "length not measured" };
                 if depth_min.is_some() || female.is_some() {
-                    return (Outcome::Skip, format!("cut thread {} found, but its {unmeasured}; a cosmetic thread feature (modeled: false) can be checked fully", names.join("; ")));
+                    return (Outcome::Skip, format!("cut thread {} found, but its {unmeasured}; SolidCraft 0.56 and later can check it, or use a cosmetic thread (modeled: false)", names.join("; ")));
                 }
                 return (Outcome::Pass, format!("cut thread {} ({unmeasured})", names.join("; ")));
             }
@@ -1064,10 +1065,11 @@ fn automatic(ctx: &mut Ctx, rep: &mut Report) {
         }
     }
 
-    // Cut threads: only their size is known; still say when it is not a standard one.
+    // Cut threads that are not listed with the others below: only their size is known; still say
+    // when it is not a standard one.
     let mut seen: Vec<String> = Vec::new();
     for t in &m.cut_threads {
-        if t.major <= 0.0 || seen.contains(&t.designation) {
+        if t.major <= 0.0 || m.is_listed(t) || seen.contains(&t.designation) {
             continue;
         }
         seen.push(t.designation.clone());
@@ -1110,6 +1112,11 @@ fn automatic(ctx: &mut Ctx, rep: &mut Report) {
         if m.is_library_thread(t) {
             // Inserted hardware: the library models a nut's bore at the nominal size and labels the
             // thread; there is nothing for this design to drill or tap.
+            continue;
+        }
+        if t.cut {
+            // SolidCraft sets the face to the thread's own size before it cuts the groove, so the
+            // hole or shaft it was put on says nothing about a tap drill or a blank.
             continue;
         }
         if t.internal && bore >= t.major - 0.01 {

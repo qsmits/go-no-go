@@ -1,0 +1,138 @@
+{
+ "about": "Cut (modelled) threads: a hole made at the thread's minor diameter (what SolidCraft sets it to) gets no tap drill advisory, a non-standard cut thread is reported once, and, where SolidCraft lists cut threads (0.56 and later), the wrong gender fails instead of being skipped.",
+ "geometry": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 60,
+    "width": 60,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Nut",
+    "operation": "new",
+    "body_name": "Nut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 8.376,
+    "height": 20,
+    "base": [
+     30,
+     30,
+     0
+    ],
+    "axis": "Z",
+    "name": "Nut bore",
+    "operation": "cut",
+    "targets": [
+     "Nut"
+    ]
+   }
+  },
+  {
+   "command": "solid.thread",
+   "params": {
+    "face": [
+     34.188,
+     30,
+     10
+    ],
+    "designation": "M10",
+    "modeled": true,
+    "name": "Nut cut thread"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 60,
+    "width": 60,
+    "height": 20,
+    "corner": [
+     100,
+     0,
+     0
+    ],
+    "name": "Ring",
+    "operation": "new",
+    "body_name": "Ring"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 29.25,
+    "height": 20,
+    "base": [
+     130,
+     30,
+     0
+    ],
+    "axis": "Z",
+    "name": "Ring bore",
+    "operation": "cut",
+    "targets": [
+     "Ring"
+    ]
+   }
+  },
+  {
+   "command": "solid.thread",
+   "params": {
+    "face": [
+     144.625,
+     30,
+     10
+    ],
+    "designation": "M30x0.75",
+    "modeled": true,
+    "name": "Ring cut thread"
+   }
+  }
+ ],
+ "requirements": {
+  "Nut": {
+   "lines": [
+    "thread M10 count=1",
+    "thread M10 female depth>=15",
+    "thread M10 male"
+   ]
+  }
+ },
+ "expect": {
+  "status": "review",
+  "requirements": {
+   "passed": 1,
+   "failed": 0,
+   "skipped": 2,
+   "unsupported": 0,
+   "unparsed": 0
+  },
+  "problem_kinds": [],
+  "all_advisory_kinds": [
+   "thread_spec"
+  ],
+  "no_undo_step": true
+ },
+ "expect_since": {
+  "0.56.0": {
+   "status": "checks_failed",
+   "requirements": {
+    "passed": 2,
+    "failed": 1,
+    "skipped": 0,
+    "unsupported": 0,
+    "unparsed": 0
+   },
+   "failed_src": [
+    "thread M10 male"
+   ]
+  }
+ }
+}

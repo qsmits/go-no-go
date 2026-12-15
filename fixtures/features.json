@@ -273,7 +273,7 @@
     "face": [
      625,
      20,
-     10
+     22
     ],
     "designation": "M10",
     "modeled": true,
@@ -350,5 +350,16 @@
   "problem_kinds": [],
   "fits": 1,
   "no_undo_step": true
+ },
+ "expect_since": {
+  "0.56.0": {
+   "requirements": {
+    "passed": 13,
+    "failed": 5,
+    "skipped": 2,
+    "unsupported": 0,
+    "unparsed": 0
+   }
+  }
  }
 }

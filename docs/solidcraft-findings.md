@@ -1,6 +1,10 @@
 # Findings about SolidCraft (to raise upstream)
 
-Found while building and testing Go/No-Go, then called AIE Validate (2026-11-30 to 2026-12-01).
+Found while building and testing Go/No-Go, then called AIE Validate (2026-11-30 to 2026-12-01), on
+SolidCraft 0.52. Checked again against 0.65.0 (2026-12-15): finding 1 is fixed for `model.threads`
+only; finding 2 is fixed (0.53), within a listener's small budget; finding 4 is fixed for
+`model.threads` (0.56), but `inspect.hole_stacks` still misses a hole once its thread is cut. The
+others were not checked again.
 
 1. **Read-only queries are marked as edits.** `model.threads`, `inspect.interference`,
    `inspect.clearance`, `joint.sweep`, `model.body_features` and `joint.list` lack `.read_only()`

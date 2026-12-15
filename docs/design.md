@@ -66,5 +66,5 @@ and the panel) is WebAssembly-specific.
 ## Later
 
 `min_section`; bridges told apart from overhangs; snap-fit checks; a machining requirement next to
-`printable`; sweeps over a design parameter instead of a joint; re-checking after each edit once
-SolidCraft lets a change listener update a panel.
+`printable`; sweeps over a design parameter instead of a joint; re-checking after each edit (a
+change listener can update the panel since SolidCraft 0.53, but gets 0.1 s and read-only commands).

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "go-no-go",
+  "name": "Go/No-Go: Design Checks",
+  "kind": "plugin",
+  "version": "0.5.2",
+  "licence": "Apache-2.0",
+  "min_app_version": "0.52.0",
+  "summary": "Unit tests for your 3D model: write down what must stay true (sizes, holes, threads, clearances), then check it after every change.",
+  "description": "README.md",
+  "category": "productivity",
+  "tags": ["validation", "requirements", "testing", "interference", "threads", "3d-printing", "ai-agents"],
+  "permissions": [],
+  "files": [
+    { "asset": "go-no-go.zip", "role": "package" },
+    { "path": "docs/cover.png", "role": "image" }
+  ]
+}
