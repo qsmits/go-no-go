@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 (2026-12-15)
+- The repository moved to [Jule-Labs/go-no-go](https://github.com/Jule-Labs/go-no-go). The plugin
+  now names it for updates, so SolidCraft can offer new releases. Needs SolidCraft 0.49 or later.
+- New plugin description. The advice for agents (requirements first, check after each stage) moved
+  to the fields of `set-requirements` and `check`.
+- The checks themselves are unchanged.
+
 ## 0.5.0 (2026-12-11)
 - **Intent per body** (`set-intent`): process, material, print direction and nozzle, stored in the
   design next to the requirements. Setting or removing requirements keeps it.

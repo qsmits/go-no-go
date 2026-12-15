@@ -1,7 +1,8 @@
 # Go/No-Go
 
-A SolidCraft plugin that keeps a design's **requirements inside the design** and checks the design
-against them, using SolidCraft's own exact measurements. Requirements are short lines of text
+Unit tests for your 3D model: a SolidCraft plugin that keeps a design's **requirements inside the
+design** and checks the design against them, using SolidCraft's own exact measurements. Changing one
+part of a design can easily break another; a check shows which requirements no longer hold. Requirements are short lines of text
 (`bbox 60 40 12`, `hole d=3 through`, `clearance Lid Box min=0.5`), easy for people and agents to write.
 
 A check tells you, in seconds, whether the part still matches what was asked: sizes, holes,
@@ -9,11 +10,13 @@ threads, wall thickness, clearances between parts, joint travel, and whether a p
 print. It also flags problems nobody
 wrote down, such as collisions, open bodies, failed features and non-standard threads.
 
-Version 0.5.0. See [CHANGELOG.md](CHANGELOG.md).
+Version 0.5.1. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Install
 
-In SolidCraft: **Preferences › Plugins › Install plugin…** and pick `go-no-go.zip`.
+Download `go-no-go.zip` from the
+[latest release](https://github.com/Jule-Labs/go-no-go/releases/latest). Then in SolidCraft (0.49 or
+later): **Preferences › Plugins › Install plugin…** and pick the zip.
 Installing again over an older version is fine; no restart is needed.
 
 ## Use

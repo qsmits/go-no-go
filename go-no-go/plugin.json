@@ -1,8 +1,11 @@
 {
   "id": "go-no-go",
   "name": "Go/No-Go",
-  "version": "0.5.0",
-  "description": "Requirements and intent kept in the design, checked against what SolidCraft measures. Requirements may name bodies not built yet; run a check after each modelling stage. Printed bodies get print checks.",
+  "version": "0.5.1",
+  "description": "Unit tests for your 3D model. Write down what must stay true (sizes, holes, threads, clearances, joint travel), then check it after every change. Also finds collisions, open bodies and 3D print problems.",
+  "updates": {
+    "github": "Jule-Labs/go-no-go"
+  },
   "capabilities": [
     "commands@0.2",
     "storage@0.1",
@@ -40,7 +43,7 @@
             "body": {
               "type": "string",
               "title": "Only this body",
-              "description": "A body name, or `design`; empty checks everything.",
+              "description": "A body name, or `design`; empty checks everything. Run a check after each modelling stage and after every change.",
               "default": ""
             }
           }
@@ -73,7 +76,7 @@
             "lines": {
               "type": "string",
               "title": "Requirements",
-              "description": "One text (not a list): one requirement per line, or separated with `;`; `[Body]` starts another body's lines. On a body: single_solid; bbox X Y Z [tol=]; volume V; holes N; hole d= [through|blind] [axis=X|Y|Z] [depth=] [count=] [at=(x,y)]; slot w= l= [through|blind] [axis=] [count=]; thread M10 [female|male] [depth>=N]; min_wall T (thinnest wall, measured); printable [supports] [enclosed] [overhang=45] [max=25] [bed=(x,y,z)] (prints in the body's intent: direction, material, nozzle from set-intent: no overhang needing support, a face on the bed, walls of two perimeters, warp risk not high, fits the bed); runs axis=Z at=(x,y) from=z0 to=z1 (the body covers that straight line, e.g. a wire). On design: solids N; no_overlap A B; contact A B (they overlap); seated A B [gap=0.05] (they touch); clearance A B min=5; room A B along=+X min=60 (A can move that far along +X before touching B); fit A B [thread|press|any] [reason=any text] (an intended overlap); moves JOINT from= to=."
+              "description": "Write these before modelling: they may name bodies not built yet (pending until then). One text (not a list): one requirement per line, or separated with `;`; `[Body]` starts another body's lines. On a body: single_solid; bbox X Y Z [tol=]; volume V; holes N; hole d= [through|blind] [axis=X|Y|Z] [depth=] [count=] [at=(x,y)]; slot w= l= [through|blind] [axis=] [count=]; thread M10 [female|male] [depth>=N]; min_wall T (thinnest wall, measured); printable [supports] [enclosed] [overhang=45] [max=25] [bed=(x,y,z)] (prints in the body's intent: direction, material, nozzle from set-intent: no overhang needing support, a face on the bed, walls of two perimeters, warp risk not high, fits the bed); runs axis=Z at=(x,y) from=z0 to=z1 (the body covers that straight line, e.g. a wire). On design: solids N; no_overlap A B; contact A B (they overlap); seated A B [gap=0.05] (they touch); clearance A B min=5; room A B along=+X min=60 (A can move that far along +X before touching B); fit A B [thread|press|any] [reason=any text] (an intended overlap); moves JOINT from= to=."
             },
             "process": {
               "type": "string",
